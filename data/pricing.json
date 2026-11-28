@@ -1,4 +1,18 @@
 {
-  "minimum_per_flavor": 6,
-  "packages": [{"quantity":6,"price":24},{"quantity":10,"price":36},{"quantity":20,"price":70}]
+  "minimum_per_flavor": 5,
+  "increment_per_flavor": 5,
+  "packages": [
+    {
+      "quantity": 5,
+      "price": 20
+    },
+    {
+      "quantity": 10,
+      "price": 36
+    },
+    {
+      "quantity": 20,
+      "price": 70
+    }
+  ]
 }

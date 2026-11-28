@@ -44,9 +44,9 @@ After the first deployment:
 
 - No online payments are collected. Customers pay at pickup.
 - Pickup date is requested by the customer, not automatically confirmed.
-- Order package options: 6 for $24, 10 for $36, 20 for $70. Minimum of 6 cookies for each chosen flavor.
+- Order package options: 5 for $20, 10 for $36, 20 for $70. Minimum of 5 cookies for each chosen flavor, in increments of five.
 - Bigger quantities require contacting the bakery.
-- The intended official domain is `papernestcookies.com`, managed separately at Porkbun. Do not change domain DNS until ready.
+- The official domain is `papernestcookies.com`, managed through Porkbun. Leave existing DNS and email-forwarding records intact.
 - Netlify Forms submissions consume plan allowances; check the Netlify dashboard for current usage and costs.
 - A public GitHub repository contains public website source and photos, **not** customer order submissions. Customer submissions are stored by Netlify Forms.
 
@@ -66,3 +66,26 @@ Retains the existing hero/header design while moving Cookies, Orders, Events, an
 - A success page is shown only after an HTTP success response. **This alone does not prove that Netlify actually captured a submission.** Verify entries in Netlify's Forms dashboard, and set up notifications for each form.
 - **Important:** After enabling form detection, this new commit/deploy is necessary for Netlify to re-scan and register the forms. Confirm all three appear as `cookie-order`, `general-inquiry`, and `event-inquiry` under Netlify Forms before accepting customer orders.
 - A static preview or direct `file://` access cannot test form delivery. Test on the published Netlify URL.
+
+## Version 5 — November 27, 2026
+
+This release updates the website without changing the static HTML + GitHub + Netlify architecture:
+
+- 5 cookies for $20; 10 for $36; 20 for $70.
+- Flavor portions in multiples of five, with a minimum five per selected flavor. Package discounts always depend on total quantity.
+- Seven flavors, including Peanut Butter; Ginger Molasses is not on the current website menu.
+- Amanda's new descriptions, including **vanilla glaze** for Apple Cinnamon and the revised Peanut Butter description.
+- Four prominent homepage navigation buttons, with the four lower tiles retained; remove numbers from tile headings, decorative asterisks, and replace event/star and order-quantity tile art with map pin and cart icons.
+- Consistent navigation order and five footer links on every main page.
+- Northwood Holiday Bazaar on December 4–5 with the public event page and a branded **non-official** thumbnail SVG in assets. This is not the organizer's original flyer.
+- Shared-kitchen allergy notice on the cookies and order pages. Keep flavor-specific packaging labels accurate; website notice alone does not replace labeling or cross-contact precautions.
+- Pages CMS now includes `end_date` and `image` on event entries, plus `increment_per_flavor` in pricing.
+
+### Testing before accepting live orders
+
+1. Review home, cookies, events, order and contact on a phone and desktop.
+2. Try packages of 5, 10 and 20. The dropdowns should offer only 0, 5, 10, 15 and 20 where relevant. Test four different flavors × 5 for a 20-cookie order, a 10+5+5 combination, and an invalid extra 5 to ensure submission is disabled.
+3. Submit one **test** cookie order through the public Netlify-hosted site. Verify the confirmation page, complete `order_summary` and `order_total` in **Netlify → Forms → cookie-order**, and the email to `orders@papernestcookies.com`. Confirm the general and event forms still work.
+4. Check the Northwood event link and actual address/hours before publicizing.
+
+This website uses client-side price and portion validation for **order requests only**. Each order is reviewed and pickup confirmed by Paper Nest Cookies. A local preview (opening index.html directly) may block fetching JSON, so do not use it to verify actual form delivery. Push once after review to limit Netlify production deploy usage.

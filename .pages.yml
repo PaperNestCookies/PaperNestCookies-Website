@@ -37,8 +37,10 @@ content:
     fields:
       - { name: title, label: Event name, type: string }
       - { name: date, label: Date (YYYY-MM-DD), type: date }
+      - { name: end_date, label: Last event day (YYYY-MM-DD), type: date }
       - { name: time, label: Hours, type: string }
       - { name: location, label: Location, type: string }
+      - { name: image, label: Event thumbnail, type: image }
       - { name: description, label: Notes, type: text }
       - { name: link, label: Event website (optional), type: string }
   - name: pricing
@@ -48,6 +50,7 @@ content:
     format: json
     fields:
       - { name: minimum_per_flavor, label: Minimum cookies per flavor, type: number }
+      - { name: increment_per_flavor, label: Flavor increments, type: number }
       - name: packages
         label: Cookie packages
         type: object
