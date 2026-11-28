@@ -95,3 +95,10 @@ This website uses client-side price and portion validation for **order requests 
 - New custom quote option for quantities over 20 with whole-cookie flavor allocations, optional custom flavor name/description/quantity, pickup area and pickup notes. Custom requests use the existing `cookie-order` Netlify form, so existing order email notifications still apply.
 - Removed cookie-page introductory sentence and footer nest images; centered header wordmark text; improved multi-day event date display.
 - Test both standard and custom quote submissions on the deployed Netlify site. Quote requests will appear in the `cookie-order` submissions and include `request_type`, `order_summary`, and custom-flavor fields.
+
+
+## Version 5.2 update
+- Removed pickup-area radio choices; pickup date, notes and agreed Eugene/Springfield service-area wording remain.
+- Four order-size options now stay together in one row, with centered radio indicators on desktop and mobile.
+- Custom quote still asks for total quantity exactly once, labeled **Enter a quantity**. Removed the redundant instruction beneath it. Whole-number quantity above 20 is still validated.
+- Validate a standard order, custom quote, and Netlify notifications after publishing.

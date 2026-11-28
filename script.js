@@ -46,11 +46,11 @@ function setupOrder(cookies,pricing){
  const quoteCard=el('div','price-card custom-quote-card');quoteCard.append(el('strong','', '20+'),el('span','','cookies'),el('b','quote-label','Request a Quote'),el('small','price-description','Custom quantities and flavors'));priceCards.append(quoteCard);
  const choices=$('package-options');choices.replaceChildren();
  packs.forEach((p,i)=>{const label=el('label','package-option');const radio=el('input');radio.type='radio';radio.name='package_choice';radio.value=String(p.quantity);radio.checked=i===0;radio.addEventListener('change',()=>{selected=p;isQuote=false;quantities={};renderFlavorSelects();validateOrder()});label.append(radio,el('strong','',`${p.quantity} cookies`),el('span','',formatMoney(p.price)));choices.append(label)});
- const customLabel=el('label','package-option');const quoteRadio=el('input');quoteRadio.type='radio';quoteRadio.name='package_choice';quoteRadio.value='custom';quoteRadio.addEventListener('change',()=>{isQuote=true;quantities={};renderFlavorSelects();validateOrder()});customLabel.append(quoteRadio,el('strong','','More than 20'),el('span','','Request a Quote'));choices.append(customLabel);
+ const customLabel=el('label','package-option');const quoteRadio=el('input');quoteRadio.type='radio';quoteRadio.name='package_choice';quoteRadio.value='custom';quoteRadio.addEventListener('change',()=>{isQuote=true;quantities={};renderFlavorSelects();validateOrder()});customLabel.append(quoteRadio,el('strong','','20+ cookies'),el('span','','Request a Quote'));choices.append(customLabel);
  const quoteQtyArea=el('div','quote-quantity-wrap');quoteQtyArea.id='quote-quantity-wrap';quoteQtyArea.hidden=true;
- const quoteQtyLabel=el('label','','Total cookies requested');quoteQtyLabel.htmlFor='quote-total-quantity';
+ const quoteQtyLabel=el('label','','Enter a quantity');quoteQtyLabel.htmlFor='quote-total-quantity';
  const quoteQty=el('input');quoteQty.type='number';quoteQty.inputMode='numeric';quoteQty.min='21';quoteQty.step='1';quoteQty.placeholder='e.g., 35';quoteQty.id='quote-total-quantity';quoteQty.addEventListener('input',validateOrder);
- quoteQtyLabel.append(quoteQty);quoteQtyArea.append(quoteQtyLabel,el('p','form-hint','Enter any whole-number quantity above 20. We’ll review your request and contact you with a quote.'));choices.insertAdjacentElement('afterend',quoteQtyArea);
+ quoteQtyLabel.append(quoteQty);quoteQtyArea.append(quoteQtyLabel);choices.insertAdjacentElement('afterend',quoteQtyArea);
  customToggle.addEventListener('change',()=>{customFields.hidden=!customToggle.checked; if(!customToggle.checked){customName.value='';customDescription.value='';customQuantity.value='';}validateOrder()});
  [customName,customDescription,customQuantity].forEach(input=>input.addEventListener('input',validateOrder));
  function renderFlavorSelects(){
@@ -96,7 +96,7 @@ function setupOrder(cookies,pricing){
   $('order-summary').value=desc;
   $('order-breakdown').textContent=parts.length?parts.join(' · '):'Choose your flavors above.';
   let reason='';
-  if(isQuote&&!targetValid)reason='Enter a whole-number quantity greater than 20.';
+  if(isQuote&&!targetValid)reason='Enter a quantity greater than 20.';
   else if(!allValid)reason='Enter whole, nonnegative numbers for each flavor.';
   else if(customSelected&&!validCustom)reason='Complete the custom flavor name, description, and whole-cookie quantity.';
   else if(!isQuote&&!standardValid)reason='Each selected flavor must be a multiple of '+increment+'.';
