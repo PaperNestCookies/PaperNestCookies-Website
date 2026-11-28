@@ -89,3 +89,9 @@ This release updates the website without changing the static HTML + GitHub + Net
 4. Check the Northwood event link and actual address/hours before publicizing.
 
 This website uses client-side price and portion validation for **order requests only**. Each order is reviewed and pickup confirmed by Paper Nest Cookies. A local preview (opening index.html directly) may block fetching JSON, so do not use it to verify actual form delivery. Push once after review to limit Netlify production deploy usage.
+
+
+## Version 5.1 update
+- New custom quote option for quantities over 20 with whole-cookie flavor allocations, optional custom flavor name/description/quantity, pickup area and pickup notes. Custom requests use the existing `cookie-order` Netlify form, so existing order email notifications still apply.
+- Removed cookie-page introductory sentence and footer nest images; centered header wordmark text; improved multi-day event date display.
+- Test both standard and custom quote submissions on the deployed Netlify site. Quote requests will appear in the `cookie-order` submissions and include `request_type`, `order_summary`, and custom-flavor fields.

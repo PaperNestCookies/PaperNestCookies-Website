@@ -14,7 +14,7 @@ function renderEvents(events){
   const dt=new Date(e.date+'T12:00:00');const day=el('div','event-date');
   day.append(el('strong','',String(dt.getDate())),el('span','',dt.toLocaleDateString('en-US',{month:'short'}).toUpperCase()));
   const details=el('div','event-details');details.append(el('h3','',e.title));
-  if(e.end_date&&e.end_date!==e.date){const end=new Date(e.end_date+'T12:00:00');details.append(el('p','event-range',dt.toLocaleDateString('en-US',{month:'long',day:'numeric'})+'–'+end.toLocaleDateString('en-US',{day:'numeric',year:'numeric'})));}
+  if(e.end_date&&e.end_date!==e.date){const end=new Date(e.end_date+'T12:00:00');details.append(el('p','event-date-range',dt.toLocaleDateString('en-US',{month:'long',day:'numeric'})+'–'+end.toLocaleDateString('en-US',{day:'numeric',year:'numeric'})));}else{details.append(el('p','event-date-range',dt.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})));}
   details.append(el('p','',[e.time,e.location].filter(Boolean).join(' · ')));
   if(e.description)details.append(el('p','event-description',e.description));
   if(e.link&&/^https:\/\//.test(e.link)){const link=el('a','event-link','View Event Details');link.href=e.link;link.target='_blank';link.rel='noopener noreferrer';details.append(link)}
@@ -31,40 +31,83 @@ function setupOrder(cookies,pricing){
  if(!packs.length){$('selection-feedback').textContent='Ordering is temporarily unavailable. Please contact us directly.';return}
  const minimum=Math.max(1,Number(pricing.minimum_per_flavor)||5);
  const increment=Math.max(1,Number(pricing.increment_per_flavor)||5);
- let selected=packs[0];let quantities={};
- $('flavor-rule').textContent=`Choose flavors in increments of ${increment} cookies, with at least ${minimum} cookies per selected flavor. Your discount depends on the total package size.`;
+ let selected=packs[0], isQuote=false, quantities={};
+ const customPanel=$('custom-flavor-panel'),customToggle=$('custom-flavor-enabled'),customFields=$('custom-flavor-fields');
+ const customName=$('custom-flavor-name'),customDescription=$('custom-flavor-description'),customQuantity=$('custom-flavor-quantity');
+ const hiddenCustomName=form.querySelector('[name="custom_flavor_name"]');
+ const hiddenCustomDescription=form.querySelector('[name="custom_flavor_description"]');
+ const hiddenCustomQuantity=form.querySelector('[name="custom_flavor_quantity"]');
+ const hiddenRequestType=form.querySelector('[name="request_type"]');
  const priceCards=$('price-cards');priceCards.replaceChildren();
  packs.forEach(p=>{
-  const card=el('div','price-card');const number=el('strong','',String(p.quantity));const word=el('span','',p.quantity===1?'cookie':'cookies');const cost=el('b','',formatMoney(p.price));
-  const discount=Math.round((1-p.price/(p.quantity*4))*1000)/10;
-  card.append(number,word,cost);
-  const note=el('small','price-description',p.quantity===5?'Choose your favorite flavor.':p.quantity===10?'Save 10%! Choose up to two flavors.':'Save 12.5%! Mix up to four flavors.');
-  card.append(note);priceCards.append(card);
+  const card=el('div','price-card');card.append(el('strong','',String(p.quantity)),el('span','',p.quantity===1?'cookie':'cookies'),el('b','',formatMoney(p.price)));
+  card.append(el('small','price-description',p.quantity===5?'Choose your favorite flavor.':p.quantity===10?'Save 10%! Choose up to two flavors.':'Save 12.5%! Mix up to four flavors.'));priceCards.append(card);
  });
+ const quoteCard=el('div','price-card custom-quote-card');quoteCard.append(el('strong','', '20+'),el('span','','cookies'),el('b','quote-label','Request a Quote'),el('small','price-description','Custom quantities and flavors'));priceCards.append(quoteCard);
  const choices=$('package-options');choices.replaceChildren();
- packs.forEach((p,i)=>{const label=el('label','package-option');const radio=el('input');radio.type='radio';radio.name='package_choice';radio.value=String(p.quantity);radio.checked=i===0;radio.addEventListener('change',()=>{selected=p;quantities={};renderFlavorSelects();validateOrder()});label.append(radio,el('strong','',`${p.quantity} cookies`),el('span','',formatMoney(p.price)));choices.append(label)});
+ packs.forEach((p,i)=>{const label=el('label','package-option');const radio=el('input');radio.type='radio';radio.name='package_choice';radio.value=String(p.quantity);radio.checked=i===0;radio.addEventListener('change',()=>{selected=p;isQuote=false;quantities={};renderFlavorSelects();validateOrder()});label.append(radio,el('strong','',`${p.quantity} cookies`),el('span','',formatMoney(p.price)));choices.append(label)});
+ const customLabel=el('label','package-option');const quoteRadio=el('input');quoteRadio.type='radio';quoteRadio.name='package_choice';quoteRadio.value='custom';quoteRadio.addEventListener('change',()=>{isQuote=true;quantities={};renderFlavorSelects();validateOrder()});customLabel.append(quoteRadio,el('strong','','More than 20'),el('span','','Request a Quote'));choices.append(customLabel);
+ const quoteQtyArea=el('div','quote-quantity-wrap');quoteQtyArea.id='quote-quantity-wrap';quoteQtyArea.hidden=true;
+ const quoteQtyLabel=el('label','','Total cookies requested');quoteQtyLabel.htmlFor='quote-total-quantity';
+ const quoteQty=el('input');quoteQty.type='number';quoteQty.inputMode='numeric';quoteQty.min='21';quoteQty.step='1';quoteQty.placeholder='e.g., 35';quoteQty.id='quote-total-quantity';quoteQty.addEventListener('input',validateOrder);
+ quoteQtyLabel.append(quoteQty);quoteQtyArea.append(quoteQtyLabel,el('p','form-hint','Enter any whole-number quantity above 20. We’ll review your request and contact you with a quote.'));choices.insertAdjacentElement('afterend',quoteQtyArea);
+ customToggle.addEventListener('change',()=>{customFields.hidden=!customToggle.checked; if(!customToggle.checked){customName.value='';customDescription.value='';customQuantity.value='';}validateOrder()});
+ [customName,customDescription,customQuantity].forEach(input=>input.addEventListener('input',validateOrder));
  function renderFlavorSelects(){
   const list=$('flavor-choices');list.replaceChildren();
+  quoteQtyArea.hidden=!isQuote;customPanel.hidden=!isQuote;
+  if(!isQuote){customToggle.checked=false;customFields.hidden=true;customName.value='';customDescription.value='';customQuantity.value='';}
+  $('flavor-rule').textContent=isQuote?'Choose whole-cookie quantities for each listed flavor. You may also propose a custom flavor below.':'Choose flavors in increments of '+increment+' cookies, with at least '+minimum+' cookies per selected flavor. Your discount depends on the total package size.';
   const options=[0];for(let q=increment;q<=selected.quantity;q+=increment){if(q>=minimum)options.push(q)}
   available.forEach((c,index)=>{
-   const row=el('div','flavor-row');const label=el('label','',c.name);const id=`flavor-${index}`;label.htmlFor=id;
-   const select=el('select');select.id=id;select.setAttribute('aria-label',c.name+' quantity');
-   options.forEach(n=>{const o=el('option','',String(n));o.value=String(n);o.selected=(quantities[c.name]||0)===n;select.append(o)});
-   select.addEventListener('change',()=>{quantities[c.name]=Number(select.value);validateOrder()});row.append(label,select);list.append(row)
+   const row=el('div','flavor-row');const label=el('label','',c.name);const id='flavor-'+index;label.htmlFor=id;
+   let control;
+   if(isQuote){control=el('input');control.type='number';control.min='0';control.step='1';control.inputMode='numeric';control.placeholder='0';control.value=String(quantities[c.name]||0);control.addEventListener('input',()=>{quantities[c.name]=control.value;validateOrder()})}
+   else{control=el('select');options.forEach(n=>{const option=el('option','',String(n));option.value=String(n);option.selected=(quantities[c.name]||0)===n;control.append(option)});control.addEventListener('change',()=>{quantities[c.name]=Number(control.value);validateOrder()})}
+   control.id=id;control.setAttribute('aria-label',c.name+' quantity');row.append(label,control);list.append(row);
   });
  }
  function validateOrder(){
-  const count=Object.values(quantities).reduce((s,v)=>s+Number(v||0),0);
-  const valid=count===selected.quantity&&Object.values(quantities).every(v=>!v||(v>=minimum&&v%increment===0));
-  $('order-summary-label').textContent=count+' of '+selected.quantity+' cookies';
-  $('order-total-label').textContent=formatMoney(selected.price);
-  $('order-package').value=String(selected.quantity);$('chosen-size').value=String(selected.quantity);$('order-total').value=formatMoney(selected.price);
-  const parts=available.filter(c=>quantities[c.name]>0).map(c=>`${c.name}: ${quantities[c.name]}`);
-  const desc=parts.join('; ');$('order-summary').value=desc;
+  const target=isQuote?Number(quoteQty.value):selected.quantity;
+  const safeTarget=isQuote&&quoteQty.value.trim()===''?NaN:target;
+  const nums=available.map(c=>({name:c.name,raw:quantities[c.name]??0,qty:Number(quantities[c.name]??0)}));
+  const allValid=nums.every(x=>Number.isSafeInteger(x.qty)&&x.qty>=0&&x.raw!=='-');
+  const count=nums.reduce((s,x)=>s+x.qty,0);
+  const customSelected=isQuote&&customToggle.checked;
+  const customRaw=customSelected?customQuantity.value.trim():'';
+  const customQty=customSelected?(customRaw===''?NaN:Number(customRaw)):0;
+  const validCustom=!customSelected||(Number.isSafeInteger(customQty)&&customQty>0&&customName.value.trim()!==''&&customDescription.value.trim()!=='');
+  const total=count+(customSelected&&Number.isFinite(customQty)?customQty:0);
+  const targetValid=isQuote?Number.isSafeInteger(safeTarget)&&safeTarget>20:true;
+  const standardValid=nums.every(x=>x.qty===0||(x.qty>=minimum&&x.qty%increment===0));
+  const valid=targetValid&&allValid&&validCustom&&total===safeTarget&&(isQuote||standardValid);
+  $('order-summary-label').textContent=total+' of '+(targetValid?String(target):isQuote?'custom':'')+' cookies';
+  $('order-total-label').textContent=isQuote?'Quote to follow':formatMoney(selected.price);
+  $('order-package').value=isQuote?'Custom quote':String(selected.quantity);
+  $('chosen-size').value=targetValid?String(target):'';
+  $('order-total').value=isQuote?'To be quoted':formatMoney(selected.price);
+  hiddenRequestType.value=isQuote?'Custom quote request':'Standard cookie order';
+  hiddenCustomName.value=customSelected?customName.value.trim():'';
+  hiddenCustomDescription.value=customSelected?customDescription.value.trim():'';
+  hiddenCustomQuantity.value=customSelected&&Number.isFinite(customQty)?String(customQty):'';
+  const parts=nums.filter(x=>x.qty>0).map(x=>x.name+': '+x.qty);
+  if(customSelected&&customName.value.trim()&&Number.isInteger(customQty)&&customQty>0)parts.push('Custom flavor ('+customName.value.trim()+'): '+customQty);
+  const desc=(isQuote?'CUSTOM QUOTE REQUEST — ':'STANDARD ORDER — ')+parts.join('; ')+(isQuote?' — Price to be quoted':' — '+formatMoney(selected.price));
+  $('order-summary').value=desc;
   $('order-breakdown').textContent=parts.length?parts.join(' · '):'Choose your flavors above.';
-  const feedback=$('selection-feedback');
-  feedback.textContent=valid?'Your cookie selection is ready.':count>selected.quantity?`Please remove ${count-selected.quantity} cookies.`:count<selected.quantity?`Choose ${selected.quantity-count} more cookies.`:'Please check each flavor quantity.';
-  $('order-submit').disabled=!valid;return valid;
+  let reason='';
+  if(isQuote&&!targetValid)reason='Enter a whole-number quantity greater than 20.';
+  else if(!allValid)reason='Enter whole, nonnegative numbers for each flavor.';
+  else if(customSelected&&!validCustom)reason='Complete the custom flavor name, description, and whole-cookie quantity.';
+  else if(!isQuote&&!standardValid)reason='Each selected flavor must be a multiple of '+increment+'.';
+  else if(total>target)reason='Please remove '+(total-target)+' cookies.';
+  else if(total<target)reason='Choose '+(target-total)+' more cookies.';
+  else if(valid)reason=isQuote?'Your quote request is ready. No price is confirmed yet.':'Your cookie selection is ready.';
+  $('selection-feedback').textContent=reason;
+  $('order-submit').disabled=!valid;
+  $('order-submit').textContent=isQuote?'Request a Quote':'Submit Order Request';
+  form.setAttribute('action',isQuote?'/thanks.html?type=quote':'/thanks.html?type=order');
+  return valid;
  }
  form.addEventListener('submit',event=>{
   if(!validateOrder()){event.preventDefault();const notice=$('selection-feedback');notice.setAttribute('tabindex','-1');notice.focus();return}

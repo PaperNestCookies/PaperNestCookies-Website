@@ -57,3 +57,29 @@
 @media(max-width:900px){.navigation{gap:14px}.navigation a{font-size:12px}.hero .actions{gap:8px}.hero .actions .btn{padding:12px 14px}}
 @media(max-width:680px){.hero .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:460px;margin-inline:auto}.hero .actions .btn{font-size:11px;padding:12px 8px;white-space:normal}.destination-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.destination-tile{min-height:220px;padding:18px 14px}.destination-tile h3{font-size:18px;line-height:1.25}.destination-tile p{font-size:11px}.tile-icon{height:50px}.tile-svg{width:40px;height:40px}.footer-links{gap:10px 15px}.event-visual{width:95px;min-width:95px}.event-item{gap:13px}.event-item h3{font-size:15px}.price-description{font-size:10px}.order-summary-box strong{font-size:16px}}
 @media(max-width:360px){.destination-grid{grid-template-columns:1fr}.destination-tile{min-height:190px}.price-card{padding:13px 4px}.price-card strong{font-size:21px}}
+
+/* V5.1: precise header wordmark, footer cleanup, custom quote controls */
+.brand-centered > span { display:flex; flex-direction:column; align-items:center; text-align:center; white-space:nowrap; }
+.brand-centered small { width:100%; text-align:center; letter-spacing:.14em; }
+.footer-brand { gap:0; }
+.custom-flavor-panel { border-top:1px solid var(--line); margin:14px 0 24px; padding-top:19px; }
+.custom-flavor-toggle { display:flex; align-items:center; gap:11px; cursor:pointer; font-size:14px; }
+.custom-flavor-toggle input { width:18px; height:18px; margin:0; accent-color:var(--brown); }
+.custom-flavor-panel[hidden], #custom-flavor-fields[hidden] { display:none; }
+#custom-flavor-fields { background:#f9f5ed; padding:18px; margin-top:12px; }
+#custom-flavor-fields label { margin-bottom:15px; }
+.flavor-row input[type=number] { width:88px; max-width:100%; padding:8px; border:1px solid var(--line); border-radius:2px; background:white; color:var(--brown); }
+.custom-quote-card { border-style:dashed; }
+.pickup-intro { background:var(--cream); padding:16px 18px; margin:10px 0 20px; font-size:13px; color:var(--muted); }
+.pickup-intro strong { color:var(--brown); font-size:14px; }
+.pickup-intro p { margin:7px 0 0; }
+.pickup-area { border:1px solid var(--line); padding:13px 15px 9px; margin:0 0 20px; }
+.pickup-area legend { padding:0 6px; color:var(--brown); font-size:13px; font-weight:700; }
+.pickup-area label { display:inline-flex; align-items:center; margin:0 22px 8px 0; gap:7px; font-size:13px; font-weight:500; }
+.pickup-area input { accent-color:var(--brown); }
+.quote-label { font-size:17px!important; }
+.event-date-range { color:var(--brown); font-weight:700; font-size:14px!important; margin-bottom:7px!important; }
+@media(max-width:680px) { .pickup-area label { display:flex; } .brand-centered>span { font-size:14px; } }
+/* Keep four order-size choices balanced across screen sizes. */
+.price-cards { grid-template-columns:repeat(4,minmax(0,1fr)); }
+@media(max-width:680px) { .price-cards { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } }
