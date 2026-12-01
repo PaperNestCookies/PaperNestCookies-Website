@@ -3,42 +3,56 @@
     "name": "Chocolate Chip",
     "description": "Butter and brown sugar set the stage, letting the chocolate chips star in this classic.",
     "image": "",
-    "active": true
+    "active": true,
+    "order_image": "",
+    "photos": []
   },
   {
     "name": "Double Chocolate Fudge",
     "description": "A decadent chocolate cookie packed with chocolate chips. A devilishly rich treat.",
     "image": "",
-    "active": true
+    "active": true,
+    "order_image": "",
+    "photos": []
   },
   {
     "name": "Cookies & Cream",
     "description": "Our heavy hitter. This cookie is jam packed with white chocolate chips and chocolate sandwich cookie pieces. This bad boy is dense and delicious.",
     "image": "",
-    "active": true
+    "active": true,
+    "order_image": "",
+    "photos": []
   },
   {
     "name": "Snickerdoodle",
     "description": "The cookie version of a cozy sweater. This tender cookie is rolled in cinnamon sugar for extra pizzazz.",
     "image": "",
-    "active": true
+    "active": true,
+    "order_image": "",
+    "photos": []
   },
   {
     "name": "Apple Cinnamon",
     "description": "A fluffy, cakey cookie sweetened with applesauce and kissed with cinnamon. This cookie is finished with a drizzle of vanilla glaze.",
     "image": "",
-    "active": true
+    "active": true,
+    "order_image": "",
+    "photos": []
   },
   {
     "name": "Pumpkin Chocolate Chip",
     "description": "There’s nothing “basic” about this pumpkin cookie. Warmly spiced and pillowy with a generous helping of chocolate chips.",
     "image": "",
-    "active": true
+    "active": true,
+    "order_image": "",
+    "photos": []
   },
   {
     "name": "Peanut Butter",
     "description": "A soft-centered peanut butter cookie, rolled in sugar. Rich, nutty, and unapologetically peanut buttery.",
     "image": "",
-    "active": true
+    "active": true,
+    "order_image": "",
+    "photos": []
   }
 ]

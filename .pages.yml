@@ -1,60 +1,152 @@
+# Paper Nest Cookies V6.0 — Pages CMS. Select the v6-testing branch while testing.
 media:
+- name: photos
+  label: Photo Library
   input: assets/uploads
   output: /assets/uploads
+  categories:
+  - image
+  rename: safe
 content:
-  - name: settings
-    label: Website wording & contact
-    type: file
-    path: data/site.json
-    format: json
-    fields:
-      - { name: announcement, label: Top announcement, type: string }
-      - { name: hero_intro, label: Home introduction, type: text }
-      - { name: cookies_intro, label: Cookie gallery introduction, type: text }
-      - { name: events_intro, label: Events introduction, type: text }
-      - { name: phone_display, label: Phone shown to customers, type: string }
-      - { name: phone_href, label: Phone for click-to-call, type: string }
-      - { name: hello_email, label: General email, type: string }
-      - { name: orders_email, label: Order notifications address, type: string }
-      - { name: events_email, label: Event notifications address, type: string }
-  - name: cookies
-    label: Cookie flavors
-    type: file
-    path: data/cookies.json
-    format: json
+- name: cookies
+  label: Manage Cookies
+  type: file
+  path: data/cookies.json
+  list: true
+  operations:
+    delete: false
+  fields:
+  - name: name
+    label: Flavor
+    type: string
+    required: true
+  - name: description
+    label: Description
+    type: text
+  - name: image
+    label: Our Cookies page — main photo
+    type: image
+    options:
+      media: photos
+  - name: order_image
+    label: Order page — main photo (optional)
+    type: image
+    options:
+      media: photos
+  - name: photos
+    label: Additional photos (stored; not displayed automatically)
+    type: image
+    options:
+      media: photos
+      multiple: true
+      unique: true
+  - name: active
+    label: Available on the website and order form
+    type: boolean
+- name: gallery
+  label: Photo Gallery — /gallery/
+  type: file
+  path: data/gallery.json
+  list: true
+  operations:
+    delete: false
+  fields:
+  - name: image
+    label: Gallery photo
+    type: image
+    required: true
+    options:
+      media: photos
+  - name: caption
+    label: Caption (optional)
+    type: string
+- name: events
+  label: Events & Markets
+  type: file
+  path: data/events.json
+  list: true
+  operations:
+    delete: false
+  fields:
+  - name: title
+    label: Event name
+    type: string
+    required: true
+  - name: date
+    label: First day (YYYY-MM-DD)
+    type: date
+    required: true
+  - name: end_date
+    label: Last day (YYYY-MM-DD)
+    type: date
+  - name: time
+    label: Hours (include day names for multi-day events)
+    type: text
+  - name: location
+    label: Venue and full address
+    type: string
+  - name: image
+    label: Event photo / flyer
+    type: image
+    options:
+      media: photos
+  - name: description
+    label: Event description
+    type: text
+  - name: link
+    label: Event website (optional)
+    type: string
+- name: pricing
+  label: Cookie Pricing
+  type: file
+  path: data/pricing.json
+  fields:
+  - name: minimum_per_flavor
+    label: Minimum cookies per selected flavor
+    type: number
+  - name: increment_per_flavor
+    label: Flavor increments
+    type: number
+  - name: packages
+    label: Cookie packages
+    type: object
     list: true
     fields:
-      - { name: name, label: Flavor, type: string }
-      - { name: description, label: Description, type: text }
-      - { name: image, label: Cookie photograph, type: image }
-      - { name: active, label: Show on website, type: boolean }
-  - name: events
-    label: Upcoming events
-    type: file
-    path: data/events.json
-    format: json
-    list: true
-    fields:
-      - { name: title, label: Event name, type: string }
-      - { name: date, label: Date (YYYY-MM-DD), type: date }
-      - { name: end_date, label: Last event day (YYYY-MM-DD), type: date }
-      - { name: time, label: Hours, type: string }
-      - { name: location, label: Location, type: string }
-      - { name: image, label: Event thumbnail, type: image }
-      - { name: description, label: Notes, type: text }
-      - { name: link, label: Event website (optional), type: string }
-  - name: pricing
-    label: Order pricing
-    type: file
-    path: data/pricing.json
-    format: json
-    fields:
-      - { name: minimum_per_flavor, label: Minimum cookies per flavor, type: number }
-      - { name: increment_per_flavor, label: Flavor increments, type: number }
-      - name: packages
-        label: Cookie packages
-        type: object
-        list: true
-        fields:
-          - { name: quantity, label: Number of cookies, type: number }
-          - { name: price, label: Price in dollars, type: number }
+    - name: quantity
+      label: Cookies in package
+      type: number
+    - name: price
+      label: Total price (USD)
+      type: number
+- name: settings
+  label: Website Wording & Contact
+  type: file
+  path: data/site.json
+  fields:
+  - name: announcement
+    label: Top announcement
+    type: string
+  - name: hero_intro
+    label: Home introduction
+    type: text
+  - name: cookies_intro
+    label: Cookie gallery introduction
+    type: text
+  - name: events_intro
+    label: Events introduction
+    type: text
+  - name: phone_display
+    label: Phone shown
+    type: string
+  - name: phone_href
+    label: Phone click-to-call
+    type: string
+  - name: hello_email
+    label: General email
+    type: string
+  - name: orders_email
+    label: Orders email
+    type: string
+  - name: events_email
+    label: Events email
+    type: string

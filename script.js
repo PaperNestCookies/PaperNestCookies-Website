@@ -9,7 +9,7 @@ function renderEvents(events){
  const target=$('event-list');if(!target)return;target.replaceChildren();
  const today=localISODate();
  const valid=events.filter(e=>e.title&&e.date&&(e.end_date||e.date)>=today).sort((a,b)=>a.date.localeCompare(b.date));
- if(!valid.length){const none=el('div','event-empty');none.append(el('strong','','More events coming soon.'),el('span','','Keep an eye out for where we’ll be popping up next.'));target.append(none);return}
+ if(!valid.length){const none=el('div','event-empty');none.append(el('strong','','More Events Coming Soon!'),el('span','','We’re always looking for new places to share our cookies! Check back soon to see where we’ll be popping up next.'),el('span','','In the meantime, you can order cookies directly from us.'));target.append(none);return}
  valid.forEach(e=>{
   const dt=new Date(e.date+'T12:00:00');const day=el('div','event-date');
   day.append(el('strong','',String(dt.getDate())),el('span','',dt.toLocaleDateString('en-US',{month:'short'}).toUpperCase()));
@@ -38,6 +38,8 @@ function setupOrder(cookies,pricing){
  const hiddenCustomDescription=form.querySelector('[name="custom_flavor_description"]');
  const hiddenCustomQuantity=form.querySelector('[name="custom_flavor_quantity"]');
  const hiddenRequestType=form.querySelector('[name="request_type"]');
+ const deliveryDetails=$('delivery-details'),deliveryLocation=$('delivery-location');
+ form.querySelectorAll('[name="fulfillment_method"]').forEach(r=>r.addEventListener('change',()=>{const delivery=form.querySelector('[name="fulfillment_method"]:checked').value.startsWith('Delivery');deliveryDetails.hidden=!delivery;deliveryLocation.disabled=!delivery;deliveryLocation.required=delivery;if(!delivery)deliveryLocation.value='';}));
  const priceCards=$('price-cards');priceCards.replaceChildren();
  packs.forEach(p=>{
   const card=el('div','price-card');card.append(el('strong','',String(p.quantity)),el('span','',p.quantity===1?'cookie':'cookies'),el('b','',formatMoney(p.price)));
@@ -45,12 +47,12 @@ function setupOrder(cookies,pricing){
  });
  const quoteCard=el('div','price-card custom-quote-card');quoteCard.append(el('strong','', '20+'),el('span','','cookies'),el('b','quote-label','Request a Quote'),el('small','price-description','Custom quantities and flavors'));priceCards.append(quoteCard);
  const choices=$('package-options');choices.replaceChildren();
- packs.forEach((p,i)=>{const label=el('label','package-option');const radio=el('input');radio.type='radio';radio.name='package_choice';radio.value=String(p.quantity);radio.checked=i===0;radio.addEventListener('change',()=>{selected=p;isQuote=false;quantities={};renderFlavorSelects();validateOrder()});label.append(radio,el('strong','',`${p.quantity} cookies`),el('span','',formatMoney(p.price)));choices.append(label)});
+ packs.forEach((p,i)=>{const label=el('label','package-option'+(p.quantity===10?' package-great-value':''));const radio=el('input');radio.type='radio';radio.name='package_choice';radio.value=String(p.quantity);radio.checked=i===0;radio.addEventListener('change',()=>{selected=p;isQuote=false;quantities={};renderFlavorSelects();validateOrder()});label.append(radio,el('strong','',`${p.quantity} cookies`),el('span','',formatMoney(p.price)));if(p.quantity===10)label.append(el('small','great-value-label','Great Value'));choices.append(label)});
  const customLabel=el('label','package-option');const quoteRadio=el('input');quoteRadio.type='radio';quoteRadio.name='package_choice';quoteRadio.value='custom';quoteRadio.addEventListener('change',()=>{isQuote=true;quantities={};renderFlavorSelects();validateOrder()});customLabel.append(quoteRadio,el('strong','','20+ cookies'),el('span','','Request a Quote'));choices.append(customLabel);
  const quoteQtyArea=el('div','quote-quantity-wrap');quoteQtyArea.id='quote-quantity-wrap';quoteQtyArea.hidden=true;
  const quoteQtyLabel=el('label','','Enter a quantity');quoteQtyLabel.htmlFor='quote-total-quantity';
  const quoteQty=el('input');quoteQty.type='number';quoteQty.inputMode='numeric';quoteQty.min='21';quoteQty.step='1';quoteQty.placeholder='e.g., 35';quoteQty.id='quote-total-quantity';quoteQty.addEventListener('input',validateOrder);
- quoteQtyLabel.append(quoteQty);quoteQtyArea.append(quoteQtyLabel);choices.insertAdjacentElement('afterend',quoteQtyArea);
+ quoteQtyLabel.append(quoteQty);const quoteHint=el('p','quote-quantity-hint','Enter a quantity greater than 20.');quoteHint.id='quote-quantity-hint';quoteQtyArea.append(quoteQtyLabel,quoteHint);choices.insertAdjacentElement('afterend',quoteQtyArea);
  customToggle.addEventListener('change',()=>{customFields.hidden=!customToggle.checked; if(!customToggle.checked){customName.value='';customDescription.value='';customQuantity.value='';}validateOrder()});
  [customName,customDescription,customQuantity].forEach(input=>input.addEventListener('input',validateOrder));
  function renderFlavorSelects(){
@@ -64,7 +66,7 @@ function setupOrder(cookies,pricing){
    let control;
    if(isQuote){control=el('input');control.type='number';control.min='0';control.step='1';control.inputMode='numeric';control.placeholder='0';control.value=String(quantities[c.name]||0);control.addEventListener('input',()=>{quantities[c.name]=control.value;validateOrder()})}
    else{control=el('select');options.forEach(n=>{const option=el('option','',String(n));option.value=String(n);option.selected=(quantities[c.name]||0)===n;control.append(option)});control.addEventListener('change',()=>{quantities[c.name]=Number(control.value);validateOrder()})}
-   control.id=id;control.setAttribute('aria-label',c.name+' quantity');row.append(label,control);list.append(row);
+   control.id=id;control.setAttribute('aria-label',c.name+' quantity');if(c.order_image){const thumb=el('img','flavor-thumb');thumb.src=c.order_image;thumb.alt='';thumb.loading='lazy';thumb.onerror=()=>thumb.remove();row.append(thumb);}row.append(label,control);list.append(row);
   });
  }
  function validateOrder(){
@@ -96,7 +98,7 @@ function setupOrder(cookies,pricing){
   $('order-summary').value=desc;
   $('order-breakdown').textContent=parts.length?parts.join(' · '):'Choose your flavors above.';
   let reason='';
-  if(isQuote&&!targetValid)reason='Enter a quantity greater than 20.';
+  if(isQuote&&!targetValid)reason='Please enter a valid total quantity above.';
   else if(!allValid)reason='Enter whole, nonnegative numbers for each flavor.';
   else if(customSelected&&!validCustom)reason='Complete the custom flavor name, description, and whole-cookie quantity.';
   else if(!isQuote&&!standardValid)reason='Each selected flavor must be a multiple of '+increment+'.';
@@ -174,5 +176,18 @@ function setupNetlifyForms(){
   });
 }
 
-async function start(){setupNavigation();if($('year'))$('year').textContent=new Date().getFullYear();const [site,cookies,events,pricing]=await Promise.all([getData('/data/site.json',{}),getData('/data/cookies.json',fallbackCookies),getData('/data/events.json',[]),getData('/data/pricing.json',fallbackPricing)]);loadSite(site);renderCookies(cookies);renderEvents(events);setupOrder(cookies,pricing);setupNetlifyForms()}
+
+function setupGallery(gallery){
+ const grid=$('gallery-grid');if(!grid)return;
+ grid.replaceChildren();
+ const photos=(Array.isArray(gallery)?gallery:[]).filter(entry=>entry&&typeof entry.image==='string'&&entry.image.startsWith('/assets/uploads/'));
+ if(!photos.length){const empty=el('div','gallery-empty');empty.append(el('h3','','Photos coming soon!'),el('p','','We’re gathering our favorite cookie moments. Check back soon.'));grid.append(empty);return}
+ const dialog=$('gallery-lightbox'),large=$('gallery-large'),caption=$('gallery-caption');let index=0;
+ function show(i){index=(i+photos.length)%photos.length;const photo=photos[index];large.src=photo.image;large.alt=photo.caption||'Paper Nest Cookies gallery photo';caption.textContent=photo.caption||'';}
+ photos.forEach((photo,i)=>{const tile=el('button','gallery-tile');tile.type='button';tile.setAttribute('aria-label','Enlarge photo '+(i+1)+(photo.caption?' — '+photo.caption:''));const pic=el('img');pic.src=photo.image;pic.alt=photo.caption||'Paper Nest Cookies photo';pic.loading='lazy';pic.onerror=()=>tile.remove();tile.append(pic);if(photo.caption)tile.append(el('span','',photo.caption));tile.addEventListener('click',()=>{show(i);if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','')});grid.append(tile)});
+ $('gallery-close').addEventListener('click',()=>dialog.close());$('gallery-prev').addEventListener('click',()=>show(index-1));$('gallery-next').addEventListener('click',()=>show(index+1));
+ dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});dialog.addEventListener('keydown',event=>{if(event.key==='ArrowRight')show(index+1);else if(event.key==='ArrowLeft')show(index-1)});
+}
+
+async function start(){setupNavigation();if($('year'))$('year').textContent=new Date().getFullYear();const [site,cookies,events,pricing,gallery]=await Promise.all([getData('/data/site.json',{}),getData('/data/cookies.json',fallbackCookies),getData('/data/events.json',[]),getData('/data/pricing.json',fallbackPricing),getData('/data/gallery.json',[])]);loadSite(site);renderCookies(cookies);renderEvents(events);setupGallery(gallery);setupOrder(cookies,pricing);setupNetlifyForms()}
 start();
