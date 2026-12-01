@@ -4,15 +4,15 @@
   "packages": [
     {
       "quantity": 5,
-      "price": 20
+      "price": 99
     },
     {
       "quantity": 10,
-      "price": 36
+      "price": 999
     },
     {
       "quantity": 20,
-      "price": 70
+      "price": 991
     }
   ]
 }
