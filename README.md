@@ -1,104 +1,36 @@
-# Paper Nest Cookies — Website
+# Paper Nest Cookies — Website Version 6.1
 
-A custom, lightweight website for Paper Nest Cookies in Eugene, Oregon.
+This is the **complete clean production package**, built from the original V6.0 ZIP, **not** from the `v6-testing` branch. It includes the event-image compatibility fix and retains the original cookie text, pricing, Northwood Bazaar details, and an empty gallery. Test-branch photo uploads, temporary events, and experimental text edits are **not** included.
 
-## Publishing
+## What changed in V6.1
 
-The site is a static HTML/CSS/JavaScript site, designed for the GitHub repository `PaperNestCookies/PaperNestCookies-Website` and the Netlify project `papernestcookies`.
+- Copied `assets/northwood-bazaar.svg` to `assets/uploads/northwood-bazaar.svg` and updated the single existing Northwood event's `image` field to the media-library path. This makes that existing image acceptable to the Pages CMS event editor while preserving the original artwork and date values.
+- Clarified the Pages CMS branch instructions for use with production `main`.
+- No changes to forms, scripts, page designs, pricing, or event text.
 
-1. Upload the **contents** of this folder to the **root** of your existing GitHub repository (not inside another folder).
-2. Keep the Netlify build command blank, and the publish directory as `.`.
-3. Netlify automatically deploys changes to GitHub's `main` branch.
-4. Open `https://papernestcookies.netlify.app` to review the result.
+## Install on the live website (`main`) — DO NOT merge `v6-testing`
 
-## Editing through Pages CMS
+1. **In GitHub Desktop, confirm the testing-branch work is committed and pushed**, then switch **Current branch** to `main`. Verify the top bar says `main` *before* copying any files.
+2. Use **Repository → Show in Explorer** to open the local repository folder; extract this ZIP separately and copy its **contents**, including `.pages.yml`, into the repository folder, replacing matching files. Do not copy the extracted folder itself or touch the `.git` directory.
+3. In GitHub Desktop, inspect **Changes** and confirm current branch is `main`. Commit with summary `Publish Paper Nest Cookies V6.1`, then **Push origin**. Your production Netlify site should deploy.
+4. Open `https://papernestcookies.com` and verify the cookie pages, standard and custom orders, delivery, Northwood event card, and `/gallery/`. Send a clearly marked production test submission and verify it in Netlify Forms and email notifications. **Don't rely only on the thank-you page.**
+5. In Pages CMS, switch the repository branch from `v6-testing` to **`main`**. Test editing the Northwood event text without changing the event date or image, then verify the change publishes. Return the text to its desired value. Invite Amanda or ensure her collaborator access works on `main`.
+6. **Only after production is verified:** Delete the remote `v6-testing` branch in GitHub, remove the local test branch in GitHub Desktop if desired, and disable the `v6-testing` branch deployment in Netlify. The live site and its custom domain remain on `main`.
 
-This repository includes `.pages.yml`. Once the files are uploaded, sign in at https://app.pagescms.org with GitHub, authorize the website repository, and open the site editor. Editing these files updates the live site through GitHub and Netlify:
+**Warning:** This clean ZIP intentionally contains no test photos. Any photo you want to keep from `v6-testing` will need to be uploaded to `main` through Pages CMS later. Don't merge the test branch into `main` or its test data will be included.
 
-- `data/cookies.json` — cookie name, description, photo and visibility
-- `data/events.json` — upcoming markets and events
-- `data/site.json` — website wording and contact details
-- `data/pricing.json` — order packages and minimum quantity per flavor
+## Everyday Pages CMS usage
 
-Photographs can be uploaded to `assets/uploads/` and selected for cookies in Pages CMS. The initial image placeholders deliberately show the brand icon, **not invented cookies**.
+- Open `https://app.pagescms.org` and select the **`main`** branch on the Paper Nest repository.
+- Use **Manage Cookies** for descriptions, photo fields, and availability; **Photo Gallery** for `/gallery/`; **Events & Markets** for events and event images; **Cookie Pricing** and **Website Wording & Contact** for other changes.
+- Photo/media uploads may create commits and trigger deployments independently of content-field saves.
+- Keep existing and new event photos in the configured `assets/uploads` media library. The original Northwood artwork is still available at its old path for compatibility, but the event record now references the CMS-compatible copy.
+- Past events disappear from the public events page after their ending date but remain stored in Pages CMS.
 
-## Important: Netlify Forms setup (before accepting orders)
+## Netlify forms (unchanged)
 
-The website includes three distinct Netlify Forms in the static `order.html` and `contact.html` files:
+- `cookie-order` → orders@papernestcookies.com
+- `general-inquiry` → hello@papernestcookies.com
+- `event-inquiry` → events@papernestcookies.com
 
-- `cookie-order` — **orders@papernestcookies.com**
-- `event-inquiry` — **events@papernestcookies.com**
-- `general-inquiry` — **hello@papernestcookies.com**
-
-After the first deployment:
-
-1. In Netlify, open the site's **Forms** section and make sure **form detection is enabled**. If you enable it after the deployment, redeploy the site.
-2. Verify that all three form names are listed. (They may only appear after a deployment that contains the HTML.)
-3. Configure a **separate email notification per form**, using the three forwarding addresses above. Netlify may require verifying notification recipients.
-4. Submit a realistic *test* order and one inquiry through the public Netlify site. Confirm that the submission appears in Netlify Forms, the email arrives, and the correct Gmail label is applied. Check Netlify's spam submissions if a test is missing.
-5. Test the pickup date, package quantities, mixes, confirmation page, and mobile experience before publicizing orders.
-
-**Important:** Order price and quantity checking currently runs in the browser. It is suitable for an *inquiry/request* workflow where you manually review and confirm every order, **not an automatic checkout or guaranteed price quote**. Customers cannot make a binding purchase or pay on this site. Do not rely on browser-supplied amounts without reviewing the order. No special server-side order validation is included.
-
-## Other notes
-
-- No online payments are collected. Customers pay at pickup.
-- Pickup date is requested by the customer, not automatically confirmed.
-- Order package options: 5 for $20, 10 for $36, 20 for $70. Minimum of 5 cookies for each chosen flavor, in increments of five.
-- Bigger quantities require contacting the bakery.
-- The official domain is `papernestcookies.com`, managed through Porkbun. Leave existing DNS and email-forwarding records intact.
-- Netlify Forms submissions consume plan allowances; check the Netlify dashboard for current usage and costs.
-- A public GitHub repository contains public website source and photos, **not** customer order submissions. Customer submissions are stored by Netlify Forms.
-
-
-## Version 2: Separate pages
-
-The homepage is `index.html`, linking to `cookies.html`, `order.html`, `events.html`, and `contact.html`. All content still comes from the same `/data/*.json` files. Website forms live on the order and contact pages. Commit and push all website files using GitHub Desktop.
-
-## Version 3
-
-Retains the existing hero/header design while moving Cookies, Orders, Events, and Contact to their own pages. Events wording now includes Eugene and Springfield. Removed decorative arrows from buttons and navigation tiles.
-
-## Version 4: Netlify forms reliability fix
-
-- All three forms now POST `application/x-www-form-urlencoded` to Netlify using `fetch`, with a 20-second timeout and visible retry instructions on errors.
-- The order size is recorded in a **static hidden** `chosen_size` input so Netlify can discover it at deploy time; the visible dynamically created package radios are for interface interaction only.
-- A success page is shown only after an HTTP success response. **This alone does not prove that Netlify actually captured a submission.** Verify entries in Netlify's Forms dashboard, and set up notifications for each form.
-- **Important:** After enabling form detection, this new commit/deploy is necessary for Netlify to re-scan and register the forms. Confirm all three appear as `cookie-order`, `general-inquiry`, and `event-inquiry` under Netlify Forms before accepting customer orders.
-- A static preview or direct `file://` access cannot test form delivery. Test on the published Netlify URL.
-
-## Version 5 — November 27, 2026
-
-This release updates the website without changing the static HTML + GitHub + Netlify architecture:
-
-- 5 cookies for $20; 10 for $36; 20 for $70.
-- Flavor portions in multiples of five, with a minimum five per selected flavor. Package discounts always depend on total quantity.
-- Seven flavors, including Peanut Butter; Ginger Molasses is not on the current website menu.
-- Amanda's new descriptions, including **vanilla glaze** for Apple Cinnamon and the revised Peanut Butter description.
-- Four prominent homepage navigation buttons, with the four lower tiles retained; remove numbers from tile headings, decorative asterisks, and replace event/star and order-quantity tile art with map pin and cart icons.
-- Consistent navigation order and five footer links on every main page.
-- Northwood Holiday Bazaar on December 4–5 with the public event page and a branded **non-official** thumbnail SVG in assets. This is not the organizer's original flyer.
-- Shared-kitchen allergy notice on the cookies and order pages. Keep flavor-specific packaging labels accurate; website notice alone does not replace labeling or cross-contact precautions.
-- Pages CMS now includes `end_date` and `image` on event entries, plus `increment_per_flavor` in pricing.
-
-### Testing before accepting live orders
-
-1. Review home, cookies, events, order and contact on a phone and desktop.
-2. Try packages of 5, 10 and 20. The dropdowns should offer only 0, 5, 10, 15 and 20 where relevant. Test four different flavors × 5 for a 20-cookie order, a 10+5+5 combination, and an invalid extra 5 to ensure submission is disabled.
-3. Submit one **test** cookie order through the public Netlify-hosted site. Verify the confirmation page, complete `order_summary` and `order_total` in **Netlify → Forms → cookie-order**, and the email to `orders@papernestcookies.com`. Confirm the general and event forms still work.
-4. Check the Northwood event link and actual address/hours before publicizing.
-
-This website uses client-side price and portion validation for **order requests only**. Each order is reviewed and pickup confirmed by Paper Nest Cookies. A local preview (opening index.html directly) may block fetching JSON, so do not use it to verify actual form delivery. Push once after review to limit Netlify production deploy usage.
-
-
-## Version 5.1 update
-- New custom quote option for quantities over 20 with whole-cookie flavor allocations, optional custom flavor name/description/quantity, pickup area and pickup notes. Custom requests use the existing `cookie-order` Netlify form, so existing order email notifications still apply.
-- Removed cookie-page introductory sentence and footer nest images; centered header wordmark text; improved multi-day event date display.
-- Test both standard and custom quote submissions on the deployed Netlify site. Quote requests will appear in the `cookie-order` submissions and include `request_type`, `order_summary`, and custom-flavor fields.
-
-
-## Version 5.2 update
-- Removed pickup-area radio choices; pickup date, notes and agreed Eugene/Springfield service-area wording remain.
-- Four order-size options now stay together in one row, with centered radio indicators on desktop and mobile.
-- Custom quote still asks for total quantity exactly once, labeled **Enter a quantity**. Removed the redundant instruction beneath it. Whole-number quantity above 20 is still validated.
-- Validate a standard order, custom quote, and Netlify notifications after publishing.
+These notifications must be verified in the live Netlify account. Orders are requests, not automatic confirmations. Payment is arranged at pickup or by a separately sent Square link after confirmation.
