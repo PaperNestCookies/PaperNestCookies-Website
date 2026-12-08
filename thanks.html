@@ -1,33 +1,13 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fbf7ee"><title>Thank you | Paper Nest Cookies</title><link rel="stylesheet" href="/style.css"><link rel="icon" href="/assets/favicon.png"></head><body><div class="thanks-page"><a href="/" class="thanks-logo"><img src="/assets/logo.webp" alt="Paper Nest Cookies" width="220" height="220"></a><span class="eyebrow">PAPER NEST COOKIES</span><h1 id="thanks-title">Thanks for your message!</h1><p id="thanks-message">We've received your message and will be in touch.</p><section id="receipt" class="receipt-card" hidden aria-label="Your order request receipt"><p class="receipt-kicker">Order request number</p><div class="receipt-reference"><strong id="receipt-reference"></strong><button id="copy-reference" type="button" class="receipt-copy">Copy number</button></div><div class="receipt-divider"></div><h2>Order Summary</h2><p id="receipt-summary" class="receipt-summary"></p><div id="receipt-delivery" class="receipt-delivery" hidden></div><div class="receipt-total"><span>Estimated total</span><strong id="receipt-total"></strong></div><div class="receipt-divider"></div><h2>Customer &amp; Pickup / Delivery Details</h2><p id="receipt-details" class="receipt-details"></p></section><div id="receipt-next" hidden class="receipt-next"><h2>What Happens Next?</h2><p>We'll contact you to confirm your order and pickup or delivery arrangements.</p><p><strong>Your order is not confirmed until you hear from us. No payment has been collected.</strong></p><button id="copy-summary" class="btn primary" type="button">Copy Order Summary</button></div><a class="btn secondary" href="/">Back to Paper Nest Cookies</a></div>
 <script>
 (function(){
- const t=new URLSearchParams(location.search).get('type');
+ const type=new URLSearchParams(location.search).get('type');
  const title=document.getElementById('thanks-title'),message=document.getElementById('thanks-message');
- if(t==='order'||t==='quote'){
-   title.textContent="We've Received Your Order Request!";
-   message.textContent='Thank you for choosing Paper Nest Cookies!';
-   let receipt=null;
-   try{const raw=sessionStorage.getItem('pnc-receipt');sessionStorage.removeItem('pnc-receipt');if(raw)receipt=JSON.parse(raw)}catch(e){}
-   if(receipt&&receipt.reference&&receipt.summary){
-     document.getElementById('receipt').hidden=false;document.getElementById('receipt-next').hidden=false;
-     document.getElementById('receipt-reference').textContent=receipt.reference;
-     document.getElementById('receipt-summary').textContent=receipt.summary;
-     document.getElementById('receipt-total').textContent=receipt.total;
-     if(receipt.deliveryText){
-       const delivery=document.getElementById('receipt-delivery');delivery.hidden=false;
-       const label=document.createElement('span');label.textContent='Delivery';delivery.append(label);
-       const fee=document.createElement('span');
-       if(receipt.deliveryText.includes('waived')){const crossed=document.createElement('s');crossed.textContent=receipt.deliveryText.replace('Delivery: ','').split(' waived')[0];fee.append(crossed);const free=document.createElement('strong');free.textContent='FREE';fee.append(free)}
-       else{fee.textContent=receipt.deliveryText.replace('Delivery: ','')}
-       delivery.append(fee);
-     }
-     const details=[receipt.name,receipt.fulfillment,receipt.deliveryAddress?'Delivery address: '+receipt.deliveryAddress:'',receipt.pickupArea?'Preferred pickup area: '+receipt.pickupArea:'',receipt.date?'Requested date: '+receipt.date:''].filter(Boolean).join('\n');
-     document.getElementById('receipt-details').textContent=details;
-     const copy='Paper Nest Cookies — '+receipt.reference+'\n'+receipt.summary+'\n'+(receipt.deliveryText?receipt.deliveryText+'\n':'')+'Estimated total: '+receipt.total+'\n'+details+'\nOrder not yet confirmed; no payment collected.';
-     function doCopy(text,button){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>{button.textContent='Copied!'}).catch(()=>{button.textContent='Copy unavailable'})}else{button.textContent='Copy unavailable'}}
-     document.getElementById('copy-reference').addEventListener('click',e=>doCopy(receipt.reference,e.currentTarget));
-     document.getElementById('copy-summary').addEventListener('click',e=>doCopy(copy,e.currentTarget));
-   }else{message.textContent='Your request was submitted. We will contact you to confirm the details. No payment has been collected.'}
- }else if(t==='event'){title.textContent='Thanks for the invitation!';message.textContent="We've received your event inquiry and will be in touch."}
+ if(type==='order'||type==='quote'){
+  title.textContent='Order Status Not Verified';
+  message.textContent='A direct visit to this page does not confirm an order. Please return to the ordering form or call Paper Nest Cookies before assuming your request was received.';
+ }else if(type==='event'){
+  title.textContent='Thanks for the invitation!';message.textContent="Your event inquiry was sent. We'll be in touch.";
+ }
 })();
 </script></body></html>

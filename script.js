@@ -126,80 +126,152 @@ function localISODate(){const now=new Date();const yyyy=now.getFullYear(),mm=Str
 function setupNavigation(){const toggle=$('menu-toggle'),nav=$('main-nav');if(!toggle||!nav)return;toggle.addEventListener('click',()=>{const open=nav.classList.toggle('is-open');toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Close menu':'Open menu')});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('is-open');toggle.setAttribute('aria-expanded','false')}))}
 
 
-// The request ID is created once for an actual submission and transmitted with the
-// submitted form. It is a reference, not a guaranteed unique database sequence.
+// Create a customer-facing reference before submission. The server checks the
+// matching reference AND customer email against stored, verified Netlify submissions.
+// No private verification key is included in notification emails.
 const REQUEST_ALPHABET='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function randomBytes(count){
+ const bytes=new Uint8Array(count);
+ if(!globalThis.crypto?.getRandomValues)throw new Error('Secure randomness unavailable');
+ crypto.getRandomValues(bytes);return bytes;
+}
 function makeRequestReference(){
- const now=new Date();const date=String(now.getFullYear()).slice(-2)+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0');
- const bytes=new Uint8Array(4);
- if(window.crypto&&window.crypto.getRandomValues)window.crypto.getRandomValues(bytes);
- else for(let i=0;i<4;i++)bytes[i]=Math.floor(Math.random()*256);
- return 'PNC-'+date+'-'+Array.from(bytes,b=>REQUEST_ALPHABET[b%REQUEST_ALPHABET.length]).join('');
+ const now=new Date(),date=String(now.getFullYear()).slice(-2)+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0');
+ const bytes=randomBytes(4);
+ return 'PNC-'+date+'-'+Array.from(bytes,b=>REQUEST_ALPHABET[b%32]).join('');
 }
 function orderReceiptFromForm(form){
- const values=new FormData(form);const isQuote=values.get('request_type')==='Custom quote request';
+ const values=new FormData(form);
  const lines=String(values.get('order_summary')||'').split('\n');
  const deliveryText=lines.find(line=>line.startsWith('Delivery: '))||'';
  const readableSummary=lines.filter(line=>!line.startsWith('Delivery: ')&&!line.startsWith('Estimated total: ')).join('\n');
- return {reference:String(values.get('order_reference')||''),name:String(values.get('customer_name')||''),summary:readableSummary,total:String(values.get('order_total')||''),deliveryText,fulfillment:String(values.get('fulfillment_method')||''),pickupArea:String(values.get('preferred_pickup_area')||''),deliveryAddress:String(values.get('delivery_address')||''),date:String(values.get('requested_pickup_date')||''),quote:isQuote};
+ return {reference:String(values.get('order_reference')||''),email:String(values.get('customer_email')||''),name:String(values.get('customer_name')||''),summary:readableSummary,total:String(values.get('order_total')||''),deliveryText,fulfillment:String(values.get('fulfillment_method')||''),pickupArea:String(values.get('preferred_pickup_area')||''),deliveryAddress:String(values.get('delivery_address')||''),date:String(values.get('requested_pickup_date')||'')};
 }
-
-// Submit through Netlify Forms as URL-encoded data, and display actionable errors.
-// A successful HTTP response is not a guarantee that the form was registered;
-// verify all form names and actual entries in the Netlify Forms dashboard.
+function makeReceiptText(receipt){
+ const details=[receipt.name,receipt.fulfillment,receipt.deliveryAddress?'Delivery address: '+receipt.deliveryAddress:'',receipt.pickupArea?'Preferred pickup area: '+receipt.pickupArea:'',receipt.date?'Requested date: '+receipt.date:''].filter(Boolean).join('\n');
+ return 'Paper Nest Cookies — '+receipt.reference+'\n'+receipt.summary+'\n'+(receipt.deliveryText?receipt.deliveryText+'\n':'')+'Estimated total: '+receipt.total+'\n'+details+'\nOrder not yet confirmed; no payment collected.';
+}
+function renderVerifiedReceipt(receipt){
+ const section=$('verified-order-receipt');
+ if(!section)return;
+ $('order-form').hidden=true;
+ section.hidden=false;
+ $('verified-order-reference').textContent=receipt.reference;
+ $('verified-order-summary').textContent=receipt.summary;
+ $('verified-order-total').textContent=receipt.total;
+ const delivery=$('verified-order-delivery');delivery.replaceChildren();delivery.hidden=!receipt.deliveryText;
+ if(receipt.deliveryText){
+  delivery.append(el('span','','Delivery'));
+  const amount=el('span');
+  if(receipt.deliveryText.includes('waived')){amount.append(el('s','',receipt.deliveryText.replace('Delivery: ','').split(' waived')[0]),el('strong','','FREE'));}
+  else amount.textContent=receipt.deliveryText.replace('Delivery: ','');
+  delivery.append(amount);
+ }
+ $('verified-order-details').textContent=[receipt.name,receipt.fulfillment,receipt.deliveryAddress?'Delivery address: '+receipt.deliveryAddress:'',receipt.pickupArea?'Preferred pickup area: '+receipt.pickupArea:'',receipt.date?'Requested date: '+receipt.date:''].filter(Boolean).join('\n');
+ const copyText=makeReceiptText(receipt);
+ const copy=(value,btn)=>navigator.clipboard?.writeText(value).then(()=>{btn.textContent='Copied!'}).catch(()=>{btn.textContent='Please copy manually'});
+ $('verified-copy-reference').onclick=event=>copy(receipt.reference,event.currentTarget);
+ $('verified-copy-summary').onclick=event=>copy(copyText,event.currentTarget);
+ section.scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function verifyRecordedOrder(reference,email){
+ const response=await fetch('/.netlify/functions/verify-order',{
+  method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({reference,email}),cache:'no-store'
+ });
+ let result={};try{result=await response.json()}catch(e){}
+ if(!response.ok){return {verified:false,status:result.status||'unavailable'}}
+ return {verified:result.verified===true,status:result.status||'pending'};
+}
 function setupNetlifyForms(){
-  document.querySelectorAll('form[data-netlify="true"]').forEach(form=>{
-    const button=form.querySelector('button[type="submit"]');
-    const feedback=form.querySelector('.submission-feedback');
-    if(!button||!feedback)return;
-    let sending=false;
-    form.addEventListener('submit',async event=>{
-      if(event.defaultPrevented)return;
-      event.preventDefault();
-      if(sending)return;
-      if(!form.reportValidity())return;
-      if(form.id==='order-form'){
-        const notice=$('selection-feedback');
-        if(button.disabled){if(notice)notice.focus();return;}
-      }
-      if(form.id==='order-form'){
-        const ref=form.querySelector('[name="order_reference"]');
-        if(!ref.value)ref.value=makeRequestReference();
-        form.querySelector('[name="subject"]').value='Paper Nest Cookies — Order Request '+ref.value;
-      }
-      sending=true;
-      button.disabled=true;
-      const original=button.textContent;
-      button.textContent='Sending…';
-      feedback.hidden=false;
-      feedback.className='submission-feedback';
-      feedback.textContent='Sending your request…';
-      const timeout=new AbortController();
-      const timer=setTimeout(()=>timeout.abort(),20000);
-      try{
-        const data=new FormData(form);
-        data.set('form-name',form.getAttribute('name'));
-        const response=await fetch('/',{
-          method:'POST',
-          headers:{'Content-Type':'application/x-www-form-urlencoded'},
-          body:new URLSearchParams(data).toString(),
-          signal:timeout.signal
-        });
-        if(!response.ok)throw new Error('HTTP '+response.status);
-        const dest=new URL(form.getAttribute('action')||'/thanks.html',location.origin);
-        if(form.id==='order-form'){try{sessionStorage.setItem('pnc-receipt',JSON.stringify(orderReceiptFromForm(form)))}catch(e){console.warn('Receipt storage unavailable',e)}}
-        location.assign(dest.pathname+dest.search);
-      }catch(error){
-        feedback.classList.add('submission-error');
-        feedback.textContent='Your request could not be sent. Please try again, or email hello@papernestcookies.com. No order has been confirmed.';
-        console.error('Paper Nest form submission failed:',error);
-        button.textContent=original;
-        button.disabled=false;
-        sending=false;
-        feedback.focus();
-      }finally{clearTimeout(timer)}
-    });
+ // Netlify strips data-netlify from deployed HTML: select by stable form names.
+ document.querySelectorAll('form[name="cookie-order"], form[name="event-inquiry"], form[name="general-inquiry"]').forEach(form=>{
+  const button=form.querySelector('button[type="submit"]'),feedback=form.querySelector('.submission-feedback');
+  if(!button||!feedback)return;
+  let sending=false,attemptedOrder=null;
+  const isOrder=form.id==='order-form';
+  const problem=$('order-verification-problem');
+  const showProblem=(message)=>{
+   if(!problem)return;
+   problem.hidden=false;
+   $('unverified-message').textContent=message;
+   $('unverified-reference').textContent=attemptedOrder?.receipt.reference||'';
+   $('unverified-order-summary').textContent=attemptedOrder?makeReceiptText(attemptedOrder.receipt):'';
+   problem.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  if(isOrder&&problem){
+   $('retry-order-verification').addEventListener('click',async()=>{
+    if(!attemptedOrder)return;
+    const retry=$('retry-order-verification');retry.disabled=true;retry.textContent='Checking…';
+    try{
+     const check=await verifyRecordedOrder(attemptedOrder.receipt.reference,attemptedOrder.receipt.email);
+     if(check.verified){problem.hidden=true;renderVerifiedReceipt(attemptedOrder.receipt)}
+     else showProblem(check.status==='not_configured'?'Online verification is not set up yet. Please call us so we can check your request.':'We still could not verify your request. It may be delayed; please call us before submitting another order.');
+    }catch(error){showProblem('Verification is temporarily unavailable. Please call us before submitting another order.')}
+    finally{retry.disabled=false;retry.textContent='Try Again — Check Order'}
+   });
+   $('copy-unverified-order').addEventListener('click',async event=>{
+    if(!attemptedOrder)return;
+    try{await navigator.clipboard.writeText(makeReceiptText(attemptedOrder.receipt));event.currentTarget.textContent='Copied!'}catch(e){event.currentTarget.textContent='Copy unavailable'}
+   });
+  }
+  form.addEventListener('submit',async event=>{
+   if(event.defaultPrevented)return;
+   event.preventDefault();
+   if(sending||!form.reportValidity())return;
+   if(isOrder&&button.disabled)return;
+   if(isOrder&&attemptedOrder){
+    showProblem('This request was already sent for checking. Please use Try Again to verify it, or call us before resubmitting to avoid duplicate orders.');return;
+   }
+   try{
+    if(isOrder){
+     const ref=form.querySelector('[name="order_reference"]');
+     ref.value=makeRequestReference();
+     form.querySelector('[name="subject"]').value='Paper Nest Cookies — Order Request '+ref.value;
+     attemptedOrder={receipt:orderReceiptFromForm(form)};
+    }
+   }catch(error){feedback.hidden=false;feedback.className='submission-feedback submission-error';feedback.textContent='Could not prepare a secure order reference. Please call us to order.';return}
+   sending=true;button.disabled=true;
+   const original=button.textContent;button.textContent='Sending…';
+   feedback.hidden=false;feedback.className='submission-feedback';feedback.textContent='Sending your request…';
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+   try{
+    const data=new FormData(form);data.set('form-name',form.getAttribute('name'));
+    if(isOrder){
+     // Netlify's default email lists submitted fields. Avoid sending empty
+     // pickup/delivery notes or redundant package/total details already in
+     // the full order_summary. Keep 'subject' for the per-order email subject.
+     ['package_choice','order_total'].forEach(name=>data.delete(name));
+     for(const [name,value] of [...data.entries()]){
+      if(typeof value==='string'&&!value.trim()&&name!=='bot-field')data.delete(name);
+     }
+    }
+    const response=await fetch(isOrder?'/order.html':'/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(data).toString(),signal:controller.signal});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    if(!isOrder){location.assign(form.getAttribute('action')||'/thanks.html');return}
+    feedback.textContent='Checking that Netlify recorded your order…';
+    let check={verified:false,status:'pending'};
+    for(let i=0;i<7;i++){
+     try{check=await verifyRecordedOrder(attemptedOrder.receipt.reference,attemptedOrder.receipt.email)}catch(e){check={verified:false,status:'unavailable'}}
+     if(check.verified||check.status==='not_configured')break;
+     if(i<6)await new Promise(resolve=>setTimeout(resolve,1800));
+    }
+    if(check.verified){feedback.hidden=true;problem.hidden=true;renderVerifiedReceipt(attemptedOrder.receipt)}
+    else{
+     feedback.hidden=true;
+     showProblem(check.status==='not_configured'?'Online order verification is not configured yet. Please call us to check whether your request arrived.':'We could not confirm that Netlify recorded your order. Your details are preserved below. Please try checking again or call us.');
+    }
+   }catch(error){
+    console.error('Paper Nest form submission uncertain:',error);
+    if(isOrder){feedback.hidden=true;showProblem('The request could not be confirmed. It might have been received, so please check again or call us before submitting another order.')}
+    else{feedback.classList.add('submission-error');feedback.textContent='Your request could not be sent. Please try again, or call us using the number on our Contact Us page.'}
+   }finally{
+    clearTimeout(timer);sending=false;
+    if(!isOrder){button.disabled=false;button.textContent=original}
+    else{button.textContent='Check Order Status';button.disabled=true}
+   }
   });
+ });
 }
 
 

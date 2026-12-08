@@ -34,5 +34,25 @@
 <p class="form-hint">Submitting sends an order request, not an automatic confirmation. We'll contact you to confirm pickup or delivery details. No payment is collected when you submit this form.</p>
 <button class="btn primary form-submit" disabled="" id="order-submit" type="submit">Submit Order Request</button><p class="submission-feedback" hidden="" role="status" tabindex="-1"></p>
 </form>
+<section class="receipt-card verified-order-panel" id="verified-order-receipt" hidden aria-label="Your verified order receipt">
+ <span class="eyebrow">REQUEST RECEIVED</span><h2>We've Received Your Order Request!</h2>
+ <p>Thank you for choosing Paper Nest Cookies! Your request has been found in Netlify's recorded submissions.</p>
+ <p class="receipt-kicker">Order request number</p>
+ <div class="receipt-reference"><strong id="verified-order-reference"></strong><button type="button" id="verified-copy-reference" class="receipt-copy">Copy number</button></div>
+ <div class="receipt-divider"></div><h2>Order Summary</h2><p class="receipt-summary" id="verified-order-summary"></p>
+ <div id="verified-order-delivery" class="receipt-delivery" hidden></div>
+ <div class="receipt-total"><span>Estimated total</span><strong id="verified-order-total"></strong></div>
+ <div class="receipt-divider"></div><h2>Customer &amp; Pickup / Delivery Details</h2><p class="receipt-details" id="verified-order-details"></p>
+ <div class="receipt-divider"></div><h2>What Happens Next?</h2><p>We'll contact you to confirm your order and pickup or delivery arrangements. <strong>Your order is not confirmed until you hear from us. No payment has been collected.</strong></p>
+ <button class="btn primary" type="button" id="verified-copy-summary">Copy Order Summary</button>
+</section>
+<section class="receipt-card order-problem-panel" id="order-verification-problem" hidden aria-label="Order not verified">
+ <h2>We Couldn't Confirm Your Order Request</h2>
+ <p id="unverified-message">We couldn't verify whether Netlify received your order.</p>
+ <p class="receipt-kicker">Order request number</p><strong id="unverified-reference"></strong>
+ <p class="receipt-summary" id="unverified-order-summary"></p>
+ <p><strong>Please don't assume we received your request.</strong> Your details are preserved here. A delayed submission may still arrive, so check again or call before placing another order.</p>
+ <div class="order-recovery-actions"><button type="button" class="btn primary" id="retry-order-verification">Try Again — Check Order</button><a class="btn outline" href="tel:+15416003170">Call (541) 600-3170</a><button type="button" class="btn outline" id="copy-unverified-order">Copy Order Summary</button></div>
+</section>
 </div><aside class="order-aside"><img alt="" height="175" src="/assets/nest.webp" width="175"/><div class="aside-divider"></div><h3>Made for sharing.<br/><em>Or keeping.</em></h3><p>Whether it’s five cookies or a bigger get-together, there’s always a good reason for something freshly baked.</p><div class="aside-foot">BAKED WITH CARE</div></aside></div>
 </div></section></main><footer class="footer"><div class="container footer-inner"><a class="footer-brand" href="/">Paper Nest Cookies</a><div><span>Freshly baked in Eugene, Oregon.</span><small>© <span id="year"></span> Paper Nest Cookies. All rights reserved.</small><small class="footer-cottage">Our cookies are homemade in Eugene, Oregon, under Oregon's Cottage Food Exemption and are not prepared in an inspected food establishment.</small></div><nav aria-label="Footer navigation" class="footer-links"><a href="/">Home</a><a href="/cookies.html">Our Cookies</a><a href="/order.html">Order Cookies</a><a href="/events.html">Events &amp; Markets</a><a href="/contact.html">Contact Us</a></nav></div></footer></body></html>

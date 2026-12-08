@@ -168,3 +168,11 @@
 @media(max-width:500px){.receipt-card{padding:17px}.receipt-reference{font-size:16px}.receipt-copy{font-size:11px}}
 
 .receipt-delivery{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--brown);padding-top:9px}.receipt-delivery[hidden]{display:none!important}.receipt-delivery s{color:#927f6d;margin-right:10px}.receipt-delivery strong{color:#52663d}
+
+/* V6.2.2: verified in-page receipts and safe recovery when verification is uncertain */
+.verified-order-panel,.order-problem-panel{margin:20px 0;max-width:none;width:100%;scroll-margin-top:110px}.verified-order-panel[hidden],.order-problem-panel[hidden]{display:none!important}
+.verified-order-panel h2,.order-problem-panel h2{font:400 22px/1.35 var(--heading);color:var(--brown);margin:12px 0}
+.verified-order-panel p,.order-problem-panel p{font-size:13px;line-height:1.75;color:var(--muted)}
+.order-recovery-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:17px}.order-recovery-actions .btn{flex:1 1 170px;gap:5px;padding-inline:10px}
+#unverified-reference{display:block;font-size:20px;color:var(--brown);overflow-wrap:anywhere;margin-bottom:10px}
+#unverified-order-summary{max-height:230px;overflow:auto;background:var(--cream);padding:14px;margin-bottom:14px}
