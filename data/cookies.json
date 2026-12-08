@@ -12,7 +12,7 @@
     "description": "A decadent chocolate cookie packed with chocolate chips. A devilishly rich treat.",
     "image": "/assets/uploads/double-chocolate-main.webp",
     "active": true,
-    "order_image": "/assets/uploads/double-chocolate-order.webp",
+    "order_image": "/assets/uploads/double-chocolate-main.webp",
     "photos": []
   },
   {
@@ -28,7 +28,7 @@
     "description": "The cookie version of a cozy sweater. This tender cookie is rolled in cinnamon sugar for extra pizzazz.",
     "image": "/assets/uploads/snickerdoodle-main.webp",
     "active": true,
-    "order_image": "/assets/uploads/snickerdoodle-order.webp",
+    "order_image": "/assets/uploads/snickerdoodle-main.webp",
     "photos": []
   },
   {
@@ -52,7 +52,7 @@
     "description": "A soft-centered peanut butter cookie, rolled in sugar. Rich, nutty, and unapologetically peanut buttery.",
     "image": "/assets/uploads/peanut-butter-main.webp",
     "active": true,
-    "order_image": "/assets/uploads/peanut-butter-order.webp",
+    "order_image": "/assets/uploads/peanut-butter-main.webp",
     "photos": []
   }
 ]
