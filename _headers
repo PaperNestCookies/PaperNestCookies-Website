@@ -1,0 +1,9 @@
+# V6.2.5: browser revalidation protects customers from stale order scripts.
+/
+  Cache-Control: no-cache, max-age=0, must-revalidate
+/*.html
+  Cache-Control: no-cache, max-age=0, must-revalidate
+/script.js
+  Cache-Control: no-cache, max-age=0, must-revalidate
+/style.css
+  Cache-Control: no-cache, max-age=0, must-revalidate

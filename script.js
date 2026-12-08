@@ -145,7 +145,7 @@ function orderReceiptFromForm(form){
  const lines=String(values.get('order_summary')||'').split('\n');
  const deliveryText=lines.find(line=>line.startsWith('Delivery: '))||'';
  const readableSummary=lines.filter(line=>!line.startsWith('Delivery: ')&&!line.startsWith('Estimated total: ')).join('\n');
- return {reference:String(values.get('order_reference')||''),email:String(values.get('customer_email')||''),name:String(values.get('customer_name')||''),summary:readableSummary,total:String(values.get('order_total')||''),deliveryText,fulfillment:String(values.get('fulfillment_method')||''),pickupArea:String(values.get('preferred_pickup_area')||''),deliveryAddress:String(values.get('delivery_address')||''),date:String(values.get('requested_pickup_date')||'')};
+ return {reference:String(values.get('order_reference')||''),email:String(values.get('customer_email')||''),name:String(values.get('customer_name')||''),summary:readableSummary,total:String($('order-total')?.value||''),deliveryText,fulfillment:String(values.get('fulfillment_method')||''),pickupArea:String($('preferred-pickup-area')?.value||''),deliveryAddress:String($('delivery-address')?.value||''),date:String(values.get('requested_pickup_date')||'')};
 }
 function makeReceiptText(receipt){
  const details=[receipt.name,receipt.fulfillment,receipt.deliveryAddress?'Delivery address: '+receipt.deliveryAddress:'',receipt.pickupArea?'Preferred pickup area: '+receipt.pickupArea:'',receipt.date?'Requested date: '+receipt.date:''].filter(Boolean).join('\n');
@@ -228,6 +228,14 @@ function setupNetlifyForms(){
      const ref=form.querySelector('[name="order_reference"]');
      ref.value=makeRequestReference();
      form.querySelector('[name="subject"]').value='Paper Nest Cookies — Order Request '+ref.value;
+     // Send one relevant fulfillment field instead of registering mutually
+     // exclusive pickup/delivery labels that show as blank in Netlify emails.
+     const delivery=String(form.querySelector('[name="fulfillment_method"]:checked')?.value||'').startsWith('Delivery');
+     const details=delivery
+       ? 'Delivery address: '+$('delivery-address').value.trim()
+       : ($('preferred-pickup-area').value.trim()?'Preferred pickup area: '+$('preferred-pickup-area').value.trim():'Pickup location to be arranged');
+     const pickupNotes=$('pickup-notes')?.value.trim()||'';
+     $('fulfillment-details').value=details+(pickupNotes?'\nPickup / delivery notes: '+pickupNotes:'');
      attemptedOrder={receipt:orderReceiptFromForm(form)};
     }
    }catch(error){feedback.hidden=false;feedback.className='submission-feedback submission-error';feedback.textContent='Could not prepare a secure order reference. Please call us to order.';return}
