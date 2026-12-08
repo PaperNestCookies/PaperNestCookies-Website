@@ -191,37 +191,18 @@ function setupNetlifyForms(){
   let sending=false,attemptedOrder=null;
   const isOrder=form.id==='order-form';
   const problem=$('order-verification-problem');
-  const showProblem=(message)=>{
+  const showProblem=()=>{
    if(!problem)return;
    problem.hidden=false;
-   $('unverified-message').textContent=message;
-   $('unverified-reference').textContent=attemptedOrder?.receipt.reference||'';
-   $('unverified-order-summary').textContent=attemptedOrder?makeReceiptText(attemptedOrder.receipt):'';
    problem.scrollIntoView({behavior:'smooth',block:'start'});
   };
-  if(isOrder&&problem){
-   $('retry-order-verification').addEventListener('click',async()=>{
-    if(!attemptedOrder)return;
-    const retry=$('retry-order-verification');retry.disabled=true;retry.textContent='Checking…';
-    try{
-     const check=await verifyRecordedOrder(attemptedOrder.receipt.reference,attemptedOrder.receipt.email);
-     if(check.verified){problem.hidden=true;renderVerifiedReceipt(attemptedOrder.receipt)}
-     else showProblem(check.status==='not_configured'?'Online verification is not set up yet. Please call us so we can check your request.':'We still could not verify your request. It may be delayed; please call us before submitting another order.');
-    }catch(error){showProblem('Verification is temporarily unavailable. Please call us before submitting another order.')}
-    finally{retry.disabled=false;retry.textContent='Try Again — Check Order'}
-   });
-   $('copy-unverified-order').addEventListener('click',async event=>{
-    if(!attemptedOrder)return;
-    try{await navigator.clipboard.writeText(makeReceiptText(attemptedOrder.receipt));event.currentTarget.textContent='Copied!'}catch(e){event.currentTarget.textContent='Copy unavailable'}
-   });
-  }
   form.addEventListener('submit',async event=>{
    if(event.defaultPrevented)return;
    event.preventDefault();
    if(sending||!form.reportValidity())return;
    if(isOrder&&button.disabled)return;
    if(isOrder&&attemptedOrder){
-    showProblem('This request was already sent for checking. Please use Try Again to verify it, or call us before resubmitting to avoid duplicate orders.');return;
+    showProblem();return;
    }
    try{
     if(isOrder){
@@ -267,16 +248,16 @@ function setupNetlifyForms(){
     if(check.verified){feedback.hidden=true;problem.hidden=true;renderVerifiedReceipt(attemptedOrder.receipt)}
     else{
      feedback.hidden=true;
-     showProblem(check.status==='not_configured'?'Online order verification is not configured yet. Please call us to check whether your request arrived.':'We could not confirm that Netlify recorded your order. Your details are preserved below. Please try checking again or call us.');
+     showProblem();
     }
    }catch(error){
     console.error('Paper Nest form submission uncertain:',error);
-    if(isOrder){feedback.hidden=true;showProblem('The request could not be confirmed. It might have been received, so please check again or call us before submitting another order.')}
+    if(isOrder){feedback.hidden=true;showProblem()}
     else{feedback.classList.add('submission-error');feedback.textContent='Your request could not be sent. Please try again, or call us using the number on our Contact Us page.'}
    }finally{
     clearTimeout(timer);sending=false;
     if(!isOrder){button.disabled=false;button.textContent=original}
-    else{button.textContent='Check Order Status';button.disabled=true}
+    else{button.textContent=original;button.disabled=true}
    }
   });
  });
