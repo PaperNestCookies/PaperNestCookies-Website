@@ -1,37 +1,58 @@
 [
   {
     "name": "Chocolate Chip",
-    "description": "Butter and brown sugar set the stage, letting the chocolate chips star in this timeless classic.",
-    "active": true
+    "description": "Butter and brown sugar set the stage, letting the chocolate chips star in this classic.",
+    "image": "/assets/uploads/chocolate-chip-main.webp",
+    "active": true,
+    "order_image": "/assets/uploads/chocolate-chip-main.webp",
+    "photos": []
   },
   {
     "name": "Double Chocolate Fudge",
     "description": "A decadent chocolate cookie packed with chocolate chips. A devilishly rich treat.",
-    "active": true
+    "image": "/assets/uploads/double-chocolate-main.webp",
+    "active": true,
+    "order_image": "/assets/uploads/double-chocolate-order.webp",
+    "photos": []
   },
   {
     "name": "Cookies & Cream",
     "description": "Our heavy hitter. This cookie is jam packed with white chocolate chips and chocolate sandwich cookie pieces. This bad boy is dense and delicious.",
-    "active": true
+    "image": "",
+    "active": true,
+    "order_image": "",
+    "photos": []
   },
   {
     "name": "Snickerdoodle",
     "description": "The cookie version of a cozy sweater. This tender cookie is rolled in cinnamon sugar for extra pizzazz.",
-    "active": true
+    "image": "/assets/uploads/snickerdoodle-main.webp",
+    "active": true,
+    "order_image": "/assets/uploads/snickerdoodle-order.webp",
+    "photos": []
   },
   {
     "name": "Apple Cinnamon",
     "description": "A fluffy, cakey cookie sweetened with applesauce and kissed with cinnamon. This cookie is finished with a drizzle of vanilla glaze.",
-    "active": true
+    "image": "",
+    "active": true,
+    "order_image": "",
+    "photos": []
   },
   {
     "name": "Pumpkin Chocolate Chip",
     "description": "There’s nothing “basic” about this pumpkin cookie. Warmly spiced and pillowy with a generous helping of chocolate chips.",
-    "active": true
+    "image": "",
+    "active": true,
+    "order_image": "",
+    "photos": []
   },
   {
     "name": "Peanut Butter",
     "description": "A soft-centered peanut butter cookie, rolled in sugar. Rich, nutty, and unapologetically peanut buttery.",
-    "active": true
+    "image": "/assets/uploads/peanut-butter-main.webp",
+    "active": true,
+    "order_image": "/assets/uploads/peanut-butter-order.webp",
+    "photos": []
   }
 ]

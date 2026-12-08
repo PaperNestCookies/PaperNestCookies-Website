@@ -1,4 +1,4 @@
-# Paper Nest Cookies V6.1 — Pages CMS. Use the main branch on the live site.
+# Paper Nest Cookies V6.2 — Pages CMS. Use the main branch on the live site.
 # CMS event images must live in assets/uploads; Northwood artwork is included there.
 media:
 - name: photos
@@ -151,3 +151,9 @@ content:
   - name: events_email
     label: Events email
     type: string
+  - name: delivery_fee
+    label: Regular local delivery fee (USD)
+    type: number
+  - name: free_delivery_promotion
+    label: Limited-Time Free Delivery active
+    type: boolean

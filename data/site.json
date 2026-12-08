@@ -7,5 +7,7 @@
   "phone_href": "+15416003170",
   "hello_email": "hello@papernestcookies.com",
   "orders_email": "orders@papernestcookies.com",
-  "events_email": "events@papernestcookies.com"
+  "events_email": "events@papernestcookies.com",
+  "delivery_fee": 5,
+  "free_delivery_promotion": true
 }

@@ -4,7 +4,7 @@ const fallbackPricing = {"minimum_per_flavor":5,"increment_per_flavor":5,"packag
 const $=id=>document.getElementById(id);
 async function getData(path, fallback){try{const response=await fetch(path,{cache:'no-store'});if(!response.ok)throw Error('Unable to fetch content');return await response.json()}catch(e){console.warn('Could not load '+path,e);return fallback}}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
-function renderCookies(cookies){const grid=$('cookie-grid');if(!grid)return;grid.replaceChildren();cookies.filter(c=>c.active!==false).forEach(c=>{const card=el('article','cookie-card');const visual=el('div','cookie-visual');const pic=el('img',c.image?'':'cookie-placeholder');pic.src=c.image||'/assets/nest.webp';pic.alt=c.image?c.name+' cookie photograph':'';pic.loading='lazy';pic.onerror=()=>{pic.onerror=null;pic.src='/assets/nest.webp';pic.className='cookie-placeholder';pic.alt=''};visual.append(pic);card.append(visual,el('h3','',c.name),el('p','',c.description));grid.append(card)});if(!grid.childElementCount)grid.append(el('p','','Cookie details coming soon.'))}
+function renderCookies(cookies){const grid=$('cookie-grid');if(!grid)return;grid.replaceChildren();cookies.filter(c=>c.active!==false).sort((a,b)=>{const rank={'Chocolate Chip':0,'Double Chocolate Fudge':1,'Snickerdoodle':2,'Peanut Butter':3};return (rank[a.name]??100)-(rank[b.name]??100)}).forEach(c=>{const card=el('article','cookie-card');const visual=el('div','cookie-visual');const pic=el('img',c.image?'':'cookie-placeholder');pic.src=c.image||'/assets/nest.webp';pic.alt=c.image?c.name+' cookie photograph':'';pic.loading='lazy';pic.onerror=()=>{pic.onerror=null;pic.src='/assets/nest.webp';pic.className='cookie-placeholder';pic.alt=''};visual.append(pic);card.append(visual,el('h3','',c.name),el('p','',c.description));grid.append(card)});if(!grid.childElementCount)grid.append(el('p','','Cookie details coming soon.'))}
 function renderEvents(events){
  const target=$('event-list');if(!target)return;target.replaceChildren();
  const today=localISODate();
@@ -24,7 +24,7 @@ function renderEvents(events){
  });
 }
 function loadSite(site){const set=(id,value)=>{if(value&&$(id))$(id).textContent=value};set('announcement',site.announcement);set('hero-intro',site.hero_intro);set('cookies-intro',site.cookies_intro);set('events-intro',site.events_intro);if(site.hello_email&&$('hello-link')){const a=$('hello-link');a.textContent=site.hello_email;a.href='mailto:'+site.hello_email}if(site.phone_display&&site.phone_href&&$('phone-link')){const a=$('phone-link');a.textContent=site.phone_display;a.href='tel:'+site.phone_href}}
-function setupOrder(cookies,pricing){
+function setupOrder(cookies,pricing,site){
  const form=$('order-form');if(!form)return;
  const available=cookies.filter(c=>c.active!==false);
  const packs=(Array.isArray(pricing.packages)?pricing.packages:[]).filter(p=>Number.isSafeInteger(Number(p.quantity))&&Number(p.quantity)>0&&Number(p.price)>=0).map(p=>({quantity:Number(p.quantity),price:Number(p.price)})).sort((a,b)=>a.quantity-b.quantity);
@@ -34,12 +34,13 @@ function setupOrder(cookies,pricing){
  let selected=packs[0], isQuote=false, quantities={};
  const customPanel=$('custom-flavor-panel'),customToggle=$('custom-flavor-enabled'),customFields=$('custom-flavor-fields');
  const customName=$('custom-flavor-name'),customDescription=$('custom-flavor-description'),customQuantity=$('custom-flavor-quantity');
- const hiddenCustomName=form.querySelector('[name="custom_flavor_name"]');
- const hiddenCustomDescription=form.querySelector('[name="custom_flavor_description"]');
- const hiddenCustomQuantity=form.querySelector('[name="custom_flavor_quantity"]');
  const hiddenRequestType=form.querySelector('[name="request_type"]');
- const deliveryDetails=$('delivery-details'),deliveryLocation=$('delivery-location');
- form.querySelectorAll('[name="fulfillment_method"]').forEach(r=>r.addEventListener('change',()=>{const delivery=form.querySelector('[name="fulfillment_method"]:checked').value.startsWith('Delivery');deliveryDetails.hidden=!delivery;deliveryLocation.disabled=!delivery;deliveryLocation.required=delivery;if(!delivery)deliveryLocation.value='';}));
+ const deliveryDetails=$('delivery-details'),deliveryAddress=$('delivery-address'),pickupArea=$('pickup-area-details'),pickupAreaInput=$('preferred-pickup-area');
+ const deliveryFee=Math.max(0,Number(site.delivery_fee)||0),freeDelivery=site.free_delivery_promotion===true;
+ function isDelivery(){return form.querySelector('[name="fulfillment_method"]:checked').value.startsWith('Delivery')}
+ function updateFulfillment(){const delivery=isDelivery();deliveryDetails.hidden=!delivery;pickupArea.hidden=delivery;deliveryAddress.disabled=!delivery;deliveryAddress.required=delivery;pickupAreaInput.disabled=delivery;if(!delivery)deliveryAddress.value='';validateOrder()}
+ form.querySelectorAll('[name="fulfillment_method"]').forEach(r=>r.addEventListener('change',updateFulfillment));
+ $('delivery-offer').hidden=!freeDelivery;
  const priceCards=$('price-cards');priceCards.replaceChildren();
  packs.forEach(p=>{
   const card=el('div','price-card');card.append(el('strong','',String(p.quantity)),el('span','',p.quantity===1?'cookie':'cookies'),el('b','',formatMoney(p.price)));
@@ -84,17 +85,17 @@ function setupOrder(cookies,pricing){
   const standardValid=nums.every(x=>x.qty===0||(x.qty>=minimum&&x.qty%increment===0));
   const valid=targetValid&&allValid&&validCustom&&total===safeTarget&&(isQuote||standardValid);
   $('order-summary-label').textContent=total+' of '+(targetValid?String(target):isQuote?'custom':'')+' cookies';
-  $('order-total-label').textContent=isQuote?'Quote to follow':formatMoney(selected.price);
-  $('order-package').value=isQuote?'Custom quote':String(selected.quantity);
-  $('chosen-size').value=targetValid?String(target):'';
-  $('order-total').value=isQuote?'To be quoted':formatMoney(selected.price);
+  const delivery=isDelivery(),fee=delivery&&!freeDelivery?deliveryFee:0;
+  $('order-total-label').textContent=isQuote?'Quote to follow':formatMoney(selected.price+fee);
+  $('delivery-fee-line').hidden=!delivery;
+  $('delivery-fee-original').hidden=!freeDelivery;
+  $('delivery-fee-original').textContent=formatMoney(deliveryFee);
+  $('delivery-fee-label').textContent=freeDelivery?'FREE':formatMoney(deliveryFee);
+  $('order-total').value=isQuote?'Quote to be confirmed':formatMoney(selected.price+fee);
   hiddenRequestType.value=isQuote?'Custom quote request':'Standard cookie order';
-  hiddenCustomName.value=customSelected?customName.value.trim():'';
-  hiddenCustomDescription.value=customSelected?customDescription.value.trim():'';
-  hiddenCustomQuantity.value=customSelected&&Number.isFinite(customQty)?String(customQty):'';
   const parts=nums.filter(x=>x.qty>0).map(x=>x.name+': '+x.qty);
   if(customSelected&&customName.value.trim()&&Number.isInteger(customQty)&&customQty>0)parts.push('Custom flavor ('+customName.value.trim()+'): '+customQty);
-  const desc=(isQuote?'CUSTOM QUOTE REQUEST — ':'STANDARD ORDER — ')+parts.join('; ')+(isQuote?' — Price to be quoted':' — '+formatMoney(selected.price));
+  const desc=(isQuote?'Custom quote request':'Standard order')+' ('+(targetValid?target:'?')+' cookies)\n'+parts.join('\n')+(customSelected?'\nCustom idea: '+customDescription.value.trim():'')+'\nCookie subtotal: '+(isQuote?'Quote to be confirmed':formatMoney(selected.price))+'\n'+(delivery?(freeDelivery?'Delivery: '+formatMoney(deliveryFee)+' waived — FREE':'Delivery: '+formatMoney(deliveryFee)):'Local pickup')+'\nEstimated total: '+(isQuote?'Quote to be confirmed':formatMoney(selected.price+fee));
   $('order-summary').value=desc;
   $('order-breakdown').textContent=parts.length?parts.join(' · '):'Choose your flavors above.';
   let reason='';
@@ -118,11 +119,30 @@ function setupOrder(cookies,pricing){
   $('pickup-date').setCustomValidity('');
  });
  $('pickup-date').min=localISODate();$('pickup-date').addEventListener('change',()=>$('pickup-date').setCustomValidity(''));
- renderFlavorSelects();validateOrder();
+ renderFlavorSelects();updateFulfillment();
 }
 function formatMoney(n){return '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:Number(n)%1?2:0,maximumFractionDigits:2})}
 function localISODate(){const now=new Date();const yyyy=now.getFullYear(),mm=String(now.getMonth()+1).padStart(2,'0'),dd=String(now.getDate()).padStart(2,'0');return `${yyyy}-${mm}-${dd}`}
 function setupNavigation(){const toggle=$('menu-toggle'),nav=$('main-nav');if(!toggle||!nav)return;toggle.addEventListener('click',()=>{const open=nav.classList.toggle('is-open');toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Close menu':'Open menu')});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('is-open');toggle.setAttribute('aria-expanded','false')}))}
+
+
+// The request ID is created once for an actual submission and transmitted with the
+// submitted form. It is a reference, not a guaranteed unique database sequence.
+const REQUEST_ALPHABET='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function makeRequestReference(){
+ const now=new Date();const date=String(now.getFullYear()).slice(-2)+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0');
+ const bytes=new Uint8Array(4);
+ if(window.crypto&&window.crypto.getRandomValues)window.crypto.getRandomValues(bytes);
+ else for(let i=0;i<4;i++)bytes[i]=Math.floor(Math.random()*256);
+ return 'PNC-'+date+'-'+Array.from(bytes,b=>REQUEST_ALPHABET[b%REQUEST_ALPHABET.length]).join('');
+}
+function orderReceiptFromForm(form){
+ const values=new FormData(form);const isQuote=values.get('request_type')==='Custom quote request';
+ const lines=String(values.get('order_summary')||'').split('\n');
+ const deliveryText=lines.find(line=>line.startsWith('Delivery: '))||'';
+ const readableSummary=lines.filter(line=>!line.startsWith('Delivery: ')&&!line.startsWith('Estimated total: ')).join('\n');
+ return {reference:String(values.get('order_reference')||''),name:String(values.get('customer_name')||''),summary:readableSummary,total:String(values.get('order_total')||''),deliveryText,fulfillment:String(values.get('fulfillment_method')||''),pickupArea:String(values.get('preferred_pickup_area')||''),deliveryAddress:String(values.get('delivery_address')||''),date:String(values.get('requested_pickup_date')||''),quote:isQuote};
+}
 
 // Submit through Netlify Forms as URL-encoded data, and display actionable errors.
 // A successful HTTP response is not a guarantee that the form was registered;
@@ -141,6 +161,11 @@ function setupNetlifyForms(){
       if(form.id==='order-form'){
         const notice=$('selection-feedback');
         if(button.disabled){if(notice)notice.focus();return;}
+      }
+      if(form.id==='order-form'){
+        const ref=form.querySelector('[name="order_reference"]');
+        if(!ref.value)ref.value=makeRequestReference();
+        form.querySelector('[name="subject"]').value='Paper Nest Cookies — Order Request '+ref.value;
       }
       sending=true;
       button.disabled=true;
@@ -162,6 +187,7 @@ function setupNetlifyForms(){
         });
         if(!response.ok)throw new Error('HTTP '+response.status);
         const dest=new URL(form.getAttribute('action')||'/thanks.html',location.origin);
+        if(form.id==='order-form'){try{sessionStorage.setItem('pnc-receipt',JSON.stringify(orderReceiptFromForm(form)))}catch(e){console.warn('Receipt storage unavailable',e)}}
         location.assign(dest.pathname+dest.search);
       }catch(error){
         feedback.classList.add('submission-error');
@@ -189,5 +215,5 @@ function setupGallery(gallery){
  dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});dialog.addEventListener('keydown',event=>{if(event.key==='ArrowRight')show(index+1);else if(event.key==='ArrowLeft')show(index-1)});
 }
 
-async function start(){setupNavigation();if($('year'))$('year').textContent=new Date().getFullYear();const [site,cookies,events,pricing,gallery]=await Promise.all([getData('/data/site.json',{}),getData('/data/cookies.json',fallbackCookies),getData('/data/events.json',[]),getData('/data/pricing.json',fallbackPricing),getData('/data/gallery.json',[])]);loadSite(site);renderCookies(cookies);renderEvents(events);setupGallery(gallery);setupOrder(cookies,pricing);setupNetlifyForms()}
+async function start(){setupNavigation();if($('year'))$('year').textContent=new Date().getFullYear();const [site,cookies,events,pricing,gallery]=await Promise.all([getData('/data/site.json',{}),getData('/data/cookies.json',fallbackCookies),getData('/data/events.json',[]),getData('/data/pricing.json',fallbackPricing),getData('/data/gallery.json',[])]);loadSite(site);renderCookies(cookies);renderEvents(events);setupGallery(gallery);setupOrder(cookies,pricing,site);setupNetlifyForms()}
 start();

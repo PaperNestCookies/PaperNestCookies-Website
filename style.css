@@ -143,3 +143,28 @@
 .lightbox-close{position:absolute;right:15px;top:6px;font-size:31px;}
 .lightbox-arrow{font-size:40px;padding:10px;}
 @media(max-width:680px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;}.gallery-lightbox{padding:48px 7px 22px;}.gallery-lightbox figure img{max-width:75vw;}.lightbox-arrow{font-size:28px;padding:5px;}.great-value-label{font-size:9px;}.package-option.package-great-value{padding:9px 2px;}}
+
+/* V6.2: delivery promotion, conditional fulfillment and post-submission receipt */
+.pickup-area-details{background:#f9f5ed;border-left:3px solid #b1b99b;padding:15px 17px;margin:0 0 18px;}
+.pickup-area-details[hidden],.delivery-offer[hidden],.order-fee-detail[hidden]{display:none!important;}
+.field-explainer{display:block;font-size:12px;line-height:1.65;color:var(--muted);font-weight:400;margin:5px 0 8px;}
+.delivery-offer{background:#e9eddc;color:#52633a;margin:0 0 14px;padding:12px;font-size:13px;font-weight:700;}
+.delivery-offer span{display:block;font-weight:400;font-size:12px;}
+.order-fee-detail{display:flex;justify-content:space-between;gap:10px;padding:0 0 14px;font-size:13px;color:var(--brown);}
+.order-fee-detail s{color:#907e70;margin-right:8px;}
+.order-fee-detail strong{color:#52663d;}
+.receipt-card{width:min(100%,620px);background:#fffdf8;border:1px solid #eadfcc;padding:25px;text-align:left;margin:22px auto 0;box-shadow:0 6px 20px #35210a0d;}
+.receipt-card[hidden],.receipt-next[hidden]{display:none!important;}
+.receipt-kicker{font-size:11px;color:var(--muted);margin:0 0 3px;}
+.receipt-reference{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--brown);font-size:19px;}
+.receipt-copy{border:1px solid var(--line);background:#fff;padding:5px 10px;color:var(--brown);font-size:12px;cursor:pointer;}
+.receipt-divider{border-top:1px solid var(--line);margin:17px 0;}
+.receipt-card h2,.receipt-next h2{font:400 19px var(--heading);color:var(--brown);margin:0 0 8px;}
+.receipt-summary,.receipt-details{white-space:pre-line;font-size:13px;line-height:1.85;color:var(--ink)!important;margin:0;max-width:none!important;}
+.receipt-total{display:flex;justify-content:space-between;gap:10px;padding:12px 0 0;color:var(--brown);}
+.receipt-next{width:min(100%,620px);margin:22px auto 0;}
+.receipt-next p{max-width:none;font-size:13px;}
+.receipt-next .btn{margin:7px 0 10px;}
+@media(max-width:500px){.receipt-card{padding:17px}.receipt-reference{font-size:16px}.receipt-copy{font-size:11px}}
+
+.receipt-delivery{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--brown);padding-top:9px}.receipt-delivery[hidden]{display:none!important}.receipt-delivery s{color:#927f6d;margin-right:10px}.receipt-delivery strong{color:#52663d}
