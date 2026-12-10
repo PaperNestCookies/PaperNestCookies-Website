@@ -176,3 +176,58 @@
 .order-recovery-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:17px}.order-recovery-actions .btn{flex:1 1 170px;gap:5px;padding-inline:10px}
 #unverified-reference{display:block;font-size:20px;color:var(--brown);overflow-wrap:anywhere;margin-bottom:10px}
 #unverified-order-summary{max-height:230px;overflow:auto;background:var(--cream);padding:14px;margin-bottom:14px}
+
+/* V7: iPhone Safari no automatic focus zoom, without disabling pinch zoom. */
+@media(max-width:800px){form input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]),form textarea,form select{font-size:16px!important}}
+.price-card[role="button"]{cursor:pointer;transition:border-color .16s,box-shadow .16s,background .16s}
+.price-card[role="button"]:hover,.price-card[role="button"]:focus-visible{border-color:var(--brown);box-shadow:0 0 0 2px #b695623d;outline-offset:3px}
+.price-card[role="button"]:active{background:#f2eadf}
+.flavor-photo-button{display:inline-flex;align-items:center;justify-content:center;padding:0;border:0;background:transparent;cursor:zoom-in;flex:none}
+.flavor-photo-button:focus-visible{outline:2px solid var(--brown);outline-offset:3px}
+.order-photo-lightbox{max-width:min(93vw,850px);max-height:95vh;border:0;background:#fbf7ee;padding:50px 20px 20px;color:var(--brown);text-align:center}
+.order-photo-lightbox::backdrop{background:#201711dd}
+.order-photo-lightbox img{display:block;max-width:85vw;max-height:72vh;object-fit:contain;margin:auto}
+.order-photo-close{position:absolute;right:12px;top:5px;font-size:34px;border:0;background:transparent;cursor:pointer;color:var(--brown)}
+.order-photo-lightbox p{margin:13px auto 0}
+.order-recovery-actions .btn{min-width:190px}
+
+/* V7.0.1: package navigation, Our Cookies viewer, and small receipt follow-up. */
+#package-selection-heading{scroll-margin-top:112px}
+.cookie-visual-zoom{display:block;width:100%;height:100%;border:0;padding:0;background:transparent;cursor:zoom-in}
+.cookie-visual-zoom img{display:block;width:100%;height:100%;object-fit:cover}
+.cookie-visual-zoom:focus-visible{outline:3px solid var(--brown);outline-offset:-4px}
+/* Show more of the original Peanut Butter image on Our Cookies only. */
+.cookie-visual-peanut-butter .cookie-visual-zoom img{object-fit:contain;background:#f4ebde}
+.preferred-time-help{font-size:12px;color:var(--muted);margin:-12px 0 18px;line-height:1.5}
+.receipt-adjust-order{border-top:1px solid var(--line);margin-top:20px;padding-top:18px}
+.receipt-adjust-order p{margin:0 0 14px}
+.receipt-adjust-actions{display:flex;gap:10px;flex-wrap:wrap}
+.receipt-adjust-actions .btn{flex:1 1 130px}
+
+/* V7.0.2: position only the Double Chocolate thumbnail on Our Cookies. Enlarged photo unchanged. */
+.cookie-visual-double-chocolate .cookie-visual-zoom img{object-position:center 42%}
+.order-date-help{font-size:12px;line-height:1.5;color:var(--muted);margin:-8px 0 18px}
+.order-date-help a{color:var(--brown);text-decoration:underline;text-underline-offset:2px;font-weight:600}
+
+/* V7.0.3: consistent order calendar across browsers. */
+.order-date-field{min-width:0;margin-bottom:16px;position:relative}
+.order-date-field>label{margin-bottom:7px}
+#order-date-trigger,.order-date-field>input:not([type=hidden]){width:100%;min-height:48px;padding:12px 11px;border:1px solid #d9cfbf;border-radius:2px;background:#fffefa;color:var(--ink);font-size:13px;text-align:left;cursor:pointer}
+#order-date-trigger::after{content:'▾';float:right;color:var(--brown)}
+#order-date-trigger[aria-invalid=true]{border-color:#a13b2c}
+.order-calendar{border:1px solid var(--line);background:var(--ivory);padding:8px;margin-top:5px;border-radius:2px}
+.order-calendar-nav{display:flex;justify-content:space-between;align-items:center;gap:3px;font-size:13px;color:var(--brown)}
+.order-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center;font-size:12px}
+.order-calendar-grid span{color:var(--muted);padding:4px 0}
+.order-calendar button{border:1px solid transparent;background:transparent;border-radius:3px;color:var(--brown);cursor:pointer;min-height:34px;padding:2px;font-size:13px}
+.order-calendar-nav button{min-width:34px;font-size:21px}
+.order-calendar button:disabled{background:#eeeae4;color:#a39b91;cursor:not-allowed}
+.order-calendar button:not(:disabled):hover,.order-calendar button[aria-pressed=true]{background:var(--pale-sage);border-color:var(--sage)}
+#order-date-error{color:#a13b2c;font-size:12px;margin:6px 0 0}
+@media(max-width:800px){#order-date-trigger{font-size:16px}}
+
+/* V7.0.4: simplified clickable price cards. */
+.price-cards .price-card{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0}
+.price-card .price-card-price{display:flex;align-items:baseline;justify-content:center;gap:7px;white-space:nowrap}
+.price-card-original{font:400 .75em var(--heading);color:var(--muted);text-decoration:line-through}
+@media(max-width:360px){.price-card .price-card-price{gap:5px}}

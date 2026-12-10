@@ -1,4 +1,4 @@
-# V6.2.5: browser revalidation protects customers from stale order scripts.
+# V7.1: browser revalidation protects customers from stale order scripts.
 /
   Cache-Control: no-cache, max-age=0, must-revalidate
 /*.html
@@ -7,3 +7,15 @@
   Cache-Control: no-cache, max-age=0, must-revalidate
 /style.css
   Cache-Control: no-cache, max-age=0, must-revalidate
+
+/netlify-form-fields.html
+  X-Robots-Tag: noindex, nofollow
+/.pages.yml
+  X-Robots-Tag: noindex, nofollow
+
+/thanks.html
+  X-Robots-Tag: noindex, follow
+/gallery.html
+  X-Robots-Tag: noindex, follow
+/gallery/
+  X-Robots-Tag: noindex, follow
