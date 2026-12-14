@@ -1,4 +1,4 @@
-# Paper Nest Cookies V7.1 — Pages CMS. Use the main branch on the live site.
+# Paper Nest Cookies V7.2 — Pages CMS.
 # CMS event images must live in assets/uploads; Northwood artwork is included there.
 media:
 - name: photos
@@ -157,3 +157,31 @@ content:
   - name: free_delivery_promotion
     label: Limited-Time Free Delivery active
     type: boolean
+
+  - name: business_promotion_enabled
+    label: Business promotion enabled
+    type: boolean
+
+  - name: business_promotion_minimum
+    label: Business promotion minimum
+    type: number
+
+  - name: business_promotion_unit_price
+    label: Business promotion unit price
+    type: number
+
+  - name: business_promotion_title
+    label: Business promotion title
+    type: string
+
+  - name: business_promotion_eligible_message
+    label: Business promotion eligible message
+    type: string
+
+  - name: business_promotion_ineligible_message
+    label: Business promotion ineligible message
+    type: string
+
+  - name: delivery_promotion_message
+    label: Delivery promotion message
+    type: string

@@ -1,6 +1,6 @@
 {
   "announcement": "Freshly baked in Eugene, Oregon",
-  "hero_intro": "Generously sized cookies, baked with care and ready to share.",
+  "hero_intro": "Baked with care. Generously sized. Ready to warm and enjoy whenever you like.",
   "cookies_intro": "",
   "events_intro": "Look for us at local markets, bazaars, and community gatherings in Eugene and Springfield.",
   "phone_display": "(541) 600-3170",
@@ -9,5 +9,12 @@
   "orders_email": "orders@papernestcookies.com",
   "events_email": "events@papernestcookies.com",
   "delivery_fee": 5,
-  "free_delivery_promotion": true
+  "free_delivery_promotion": true,
+  "business_promotion_enabled": true,
+  "business_promotion_minimum": 20,
+  "business_promotion_unit_price": 3.25,
+  "business_promotion_title": "Special Business Promotion",
+  "business_promotion_eligible_message": "Your order qualifies for special business pricing of {rate} per cookie! This is our lowest available price per cookie.",
+  "business_promotion_ineligible_message": "Orders of {minimum} or more cookies delivered to a business qualify for special pricing of {rate} per cookie.",
+  "delivery_promotion_message": "Limited-Time Free Delivery!"
 }
