@@ -312,26 +312,7 @@ function updateEmailOrderBackup(form){
  const link=$('email-order-backup');if(link)link.href='mailto:orders@papernestcookies.com?subject='+encodeURIComponent('Paper Nest Cookies — Order Request')+'&body='+encodeURIComponent(lines.join('\n'));
 }
 function spacedPricing(summary){return summary.replace(/\n(?=Cookie Subtotal:)/,'\n\n');}
-function readableDate(date){const d=new Date(date+'T12:00:00');return Number.isNaN(d.getTime())?date:d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});}
-function receiptFlavorLines(receipt){
- const lines=receipt.summary.split('\n');const end=lines.findIndex(x=>x.startsWith('Cookie Subtotal:')||x.startsWith('Cookie subtotal:'));
- return lines.slice(1,end<0?lines.length:end).filter(x=>!x.startsWith('Custom idea:')).map(x=>{const m=x.match(/^(.+): (\d+)$/);return m?m[2]+' × '+m[1]:'';}).filter(Boolean);
-}
-function customerReceiptText(receipt){
- const lines=receipt.summary.split('\n');const priceStart=lines.findIndex(x=>/^Cookie Subtotal:/i.test(x));
- const count=receipt.summary.match(/\((\d+) cookies\)/)?.[1];const method=receipt.fulfillment.startsWith('Delivery')?'Delivery':'Pickup';
- const priceLines=priceStart<0?lines.filter(x=>!x.startsWith('Total savings:')):lines.slice(priceStart).filter(x=>!x.startsWith('Total savings:'));
- const details=[receipt.businessName?'Business: '+receipt.businessName:'',receipt.deliveryAddress?'Address: '+receipt.deliveryAddress:'',receipt.pickupArea?'Preferred pickup area: '+receipt.pickupArea:'',receipt.preferredTime?'Preferred time: '+receipt.preferredTime:'',receipt.orderNotes?'Instructions: '+receipt.orderNotes:'',...lines.filter(x=>x.startsWith('Custom idea:'))].filter(Boolean);
- return ['ORDER SUMMARY','','Order #: '+receipt.reference,'',count?count+' Cookies':lines[0],...receiptFlavorLines(receipt),'',...priceLines,'', 'Estimated Order Total: '+receipt.total,'',method.toUpperCase()+' DETAILS','',...details].join('\n').trimEnd();
-}
 let orderContactSite={};
-function customerEmailLink(receipt,app='default'){
- const recipient=receipt.email.trim();if(!/^[^\s@,;<>?&#]+@[^\s@,;<>?&#]+\.[^\s@,;<>?&#]+$/.test(recipient))return '';
- const first=receipt.name.trim().split(/\s+/)[0]||'there';const method=receipt.fulfillment.startsWith('Delivery')?'delivery':'pickup';
- const body=['Hi '+first+',','','Thank you so much for ordering from Paper Nest Cookies! We look forward to baking for you!','','We have received your order and would like to arrange '+method+' for the following time:','',readableDate(receipt.date)+' at [TIME]','','Please let us know if this works for you or if you need to arrange a different time.','','You can pay by cash or card at the time of '+method+'. If you prefer to pay ahead, we can email you a secure payment link through Square.','','Your order details are included below for your reference. If you have any questions or need to make changes to your order, please let us know.','','Warm Regards,','','Paper Nest Cookies','Call or Text: '+(orderContactSite.phone_display||'(541) 600-3170'),'papernestcookies.com','','————————————','',customerReceiptText(receipt)].join('\r\n');
- const subject=encodeURIComponent('Your Paper Nest Cookies Order — '+receipt.reference),address=encodeURIComponent(recipient),encodedBody=encodeURIComponent(body);
- return app==='gmail'?'googlegmail:///co?to='+address+'&subject='+subject+'&body='+encodedBody:'mailto:'+address.replace(/%40/g,'@')+'?subject='+subject+'&body='+encodedBody;
-}
 function incomingOrderSubject(receipt){
  const clean=value=>String(value||'').replace(/[\r\n\t]+/g,' ').replace(/\s+/g,' ').trim();
  const summary=String(receipt.summary||'');
@@ -340,12 +321,13 @@ function incomingOrderSubject(receipt){
  const method=String(receipt.fulfillment||'').startsWith('Delivery')?'Delivery':'Pickup';
  return [type,clean(receipt.name),count?count+' Cookies':'Cookie quantity pending',method,clean(receipt.reference)].join(' — ');
 }
-function calendarOrderLink(receipt){
- const method=receipt.fulfillment.startsWith('Delivery')?'Delivery':'Pickup';const count=receipt.summary.match(/\((\d+) cookies\)/)?.[1];
- const title='🍪 '+method+' — '+receipt.name+(count?' — '+count+' Cookies':'');
- const notes=[...receiptFlavorLines(receipt),'',count?'Total Cookies: '+count:'','Total Due: '+receipt.total,'','Order #: '+receipt.reference,receipt.businessName?'Business: '+receipt.businessName:'','Customer: '+receipt.name,'Phone: '+receipt.phone,'Email: '+receipt.email,receipt.pickupArea?'Preferred pickup area: '+receipt.pickupArea:'',receipt.preferredTime?'Preferred time: '+receipt.preferredTime:'',receipt.orderNotes?'Delivery / order instructions: '+receipt.orderNotes:'',...receipt.summary.split('\n').filter(x=>x.startsWith('Custom idea:'))].filter((x,i,a)=>x|| (i>0&&a[i-1])).join('\n').trim();
- const payload={title,date:receipt.date,method,location:method==='Delivery'?[receipt.businessName,receipt.deliveryAddress].filter(Boolean).join(', '):'',notes};
- return new URL('/order-calendar.html',location.origin).href+'#'+encodeURIComponent(JSON.stringify(payload));
+function managementOrderLink(receipt){
+ // Compact URL-safe fragment; not encryption. No customer data is sent to the page server.
+ const {reference,email,name,phone,summary,total,fulfillment,pickupArea,deliveryAddress,businessName,date,preferredTime,orderNotes}=receipt;
+ const payload={v:1,receipt:{reference,email,name,phone,summary,total,fulfillment,pickupArea,deliveryAddress,businessName,date,preferredTime,orderNotes},phone:orderContactSite.phone_display||''};
+ const bytes=new TextEncoder().encode(JSON.stringify(payload));
+ const encoded=btoa(Array.from(bytes,b=>String.fromCharCode(b)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ return new URL('/order-management.html',location.origin).href+'#'+encoded;
 }
 function setupNetlifyForms(){
  // Netlify strips data-netlify from deployed HTML: select by stable form names.
@@ -379,7 +361,7 @@ function setupNetlifyForms(){
      attemptedOrder={receipt:orderReceiptFromForm(form)};
      form.querySelector('[name="subject"]').value=incomingOrderSubject(attemptedOrder.receipt);
      // Internal actions are optional; a link-generation failure must not block an order.
-     try{form.elements.namedItem('email_customer').value=customerEmailLink(attemptedOrder.receipt);form.elements.namedItem('email_customer_gmail').value=customerEmailLink(attemptedOrder.receipt,'gmail');form.elements.namedItem('add_to_apple_calendar').value=calendarOrderLink(attemptedOrder.receipt);}catch(e){console.warn('Could not prepare internal order actions');}
+     try{form.elements.namedItem('manage_order').value=managementOrderLink(attemptedOrder.receipt);}catch(e){console.warn('Could not prepare internal order actions');}
     }
    }catch(error){feedback.hidden=false;feedback.className='submission-feedback submission-error';feedback.textContent='Could not prepare a secure order reference. Please call us to order.';return}
    sending=true;if(isOrder)form.dataset.submissionLocked='true';button.disabled=true;
@@ -397,10 +379,11 @@ function setupNetlifyForms(){
       if(typeof value==='string'&&!value.trim()&&name!=='bot-field')data.delete(name);
      }
      // Submit in preferred email order; Netlify notification rendering is provider-controlled.
-     const preferred=['form-name','bot-field','customer_name','customer_email','customer_phone','requested_pickup_date','fulfillment_details','order_summary','order_notes','request_type','order_reference','subject','email_customer_gmail','email_customer','add_to_apple_calendar'];
+     const preferred=['form-name','bot-field','customer_name','customer_email','customer_phone','requested_pickup_date','fulfillment_details','order_summary','order_notes','request_type','order_reference','fulfillment_method','subject','manage_order'];
      const ordered=new FormData();
      for(const name of preferred){if(data.has(name))ordered.set(name,data.get(name));}
      for(const [name,value] of data.entries()){if(!ordered.has(name))ordered.append(name,value);}
+     if(ordered.has('manage_order')){const link=ordered.get('manage_order');ordered.delete('manage_order');ordered.append('manage_order',link);}
      for(const name of [...data.keys()])data.delete(name);
      for(const [name,value] of ordered.entries())data.append(name,value);
     }
