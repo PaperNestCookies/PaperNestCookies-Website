@@ -241,3 +241,8 @@
 .navigation .nav-order{border:0;border-radius:0;padding:0;font-weight:800;background:transparent;color:inherit}
 .navigation .nav-order:hover{background:transparent;color:var(--sage)}
 @media(max-width:900px){.navigation .nav-order{text-align:inherit;padding:8px 0}}
+
+/* V7.2.2: align flavor names with the center of the image and control. */
+#order-form .flavor-row > label{margin:0;align-self:center;min-width:0;}
+/* Preserve full flyer rather than cropping the event dates. */
+.event-visual img[src$="christmas-market-2026.webp"]{object-fit:contain;}

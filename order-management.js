@@ -19,24 +19,25 @@ function customerEmailLink(receipt,app='default'){
  const subject=encodeURIComponent('Your Paper Nest Cookies Order — '+receipt.reference),address=encodeURIComponent(recipient),encodedBody=encodeURIComponent(body);
  return app==='gmail'?'googlegmail:///co?to='+address+'&subject='+subject+'&body='+encodedBody:'mailto:'+address.replace(/%40/g,'@')+'?subject='+subject+'&body='+encodedBody;
 }
-function calendarOrderLink(receipt){
+function calendarOrderLink(receipt,managementPayload,calendarDraft){
  const method=receipt.fulfillment.startsWith('Delivery')?'Delivery':'Pickup';const count=receipt.summary.match(/\((\d+) cookies\)/)?.[1];
  const title='🍪 '+method+' — '+receipt.name+(count?' — '+count+' Cookies':'');
  const notes=[...receiptFlavorLines(receipt),'',count?'Total Cookies: '+count:'','Total Due: '+receipt.total,'','Order #: '+receipt.reference,receipt.businessName?'Business: '+receipt.businessName:'','Customer: '+receipt.name,'Phone: '+receipt.phone,'Email: '+receipt.email,receipt.pickupArea?'Preferred pickup area: '+receipt.pickupArea:'',receipt.preferredTime?'Preferred time: '+receipt.preferredTime:'',receipt.orderNotes?'Delivery / order instructions: '+receipt.orderNotes:'',...receipt.summary.split('\n').filter(x=>x.startsWith('Custom idea:'))].filter((x,i,a)=>x|| (i>0&&a[i-1])).join('\n').trim();
- const payload={title,date:receipt.date,method,location:method==='Delivery'?[receipt.businessName,receipt.deliveryAddress].filter(Boolean).join(', '):'',notes};
+ const payload={title,date:receipt.date,method,location:method==='Delivery'?[receipt.businessName,receipt.deliveryAddress].filter(Boolean).join(', '):'',notes,management:managementPayload,calendarDraft};
  return new URL('/order-calendar.html',location.origin).href+'#'+encodeURIComponent(JSON.stringify(payload));
 }
 
 function openManagement(){
  const status=document.getElementById('status');
  const clearFragment=()=>{try{history.replaceState(null,'',location.pathname);}catch(e){}};
- let receipt;
+ let receipt,managementPayload,calendarDraft;
  try{
   const fragment=location.hash.slice(1);clearFragment();
   if(!fragment||fragment.length>50000||!/^[A-Za-z0-9_-]+$/.test(fragment))throw Error();
   const binary=atob(fragment.replace(/-/g,'+').replace(/_/g,'/'));
   const payload=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(binary,c=>c.charCodeAt(0))));
   if(payload.v!==1||!payload.receipt)throw Error();receipt=payload.receipt;
+  managementPayload={v:1,receipt,phone:typeof payload.phone==='string'?payload.phone.slice(0,100):''};calendarDraft=payload.calendarDraft;
   for(const key of ['reference','email','name','phone','summary','total','fulfillment','pickupArea','deliveryAddress','businessName','date','preferredTime','orderNotes'])if(typeof receipt[key]!=='string')throw Error();
   if(!/^PNC-\d{6}-[A-HJ-NP-Z2-9]{4}$/.test(receipt.reference)||!/^\d{4}-\d{2}-\d{2}$/.test(receipt.date)||!receipt.name.trim()||!receipt.summary.trim())throw Error();
   if(typeof payload.phone==='string'&&payload.phone.length<=100)orderContactSite.phone_display=payload.phone;
@@ -48,7 +49,7 @@ function openManagement(){
   const link=document.getElementById(id),href=customerEmailLink(receipt,app);
   if(href)link.href=href;else link.hidden=true;
  }
- document.getElementById('calendar').href=calendarOrderLink(receipt);
+ document.getElementById('calendar').href=calendarOrderLink(receipt,managementPayload,calendarDraft);
  document.getElementById('tools').hidden=false;
  status.textContent='Open a draft or schedule this order. Nothing is sent or saved automatically.';
 }

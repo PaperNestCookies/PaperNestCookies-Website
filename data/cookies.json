@@ -18,9 +18,9 @@
   {
     "name": "Cookies & Cream",
     "description": "Our heavy hitter. This cookie is jam packed with white chocolate chips and chocolate sandwich cookie pieces. This bad boy is dense and delicious.",
-    "image": "",
+    "image": "/assets/uploads/cookies-and-cream.webp",
     "active": true,
-    "order_image": "",
+    "order_image": "/assets/uploads/cookies-and-cream.webp",
     "photos": []
   },
   {
@@ -42,9 +42,9 @@
   {
     "name": "Pumpkin Chocolate Chip",
     "description": "There’s nothing “basic” about this pumpkin cookie. Warmly spiced and pillowy with a generous helping of chocolate chips.",
-    "image": "",
+    "image": "/assets/uploads/pumpkin-chocolate-chip.webp",
     "active": true,
-    "order_image": "",
+    "order_image": "/assets/uploads/pumpkin-chocolate-chip.webp",
     "photos": []
   },
   {

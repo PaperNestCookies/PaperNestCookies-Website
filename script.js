@@ -42,7 +42,7 @@ function renderEvents(events){
 function loadSite(site){const set=(id,value)=>{if(value&&$(id))$(id).textContent=value};set('announcement',site.announcement);set('hero-intro',site.hero_intro);set('cookies-intro',site.cookies_intro);set('events-intro',site.events_intro);if(site.hello_email&&$('hello-link')){const a=$('hello-link');a.textContent=site.hello_email;a.href='mailto:'+site.hello_email}if(site.phone_display&&site.phone_href&&$('phone-link')){const a=$('phone-link');a.textContent=site.phone_display;a.href='tel:'+site.phone_href}}
 function setupOrder(cookies,pricing,site){
  const form=$('order-form');if(!form)return;
- const available=cookies.filter(c=>c.active!==false);
+ const available=cookies.filter(c=>c.active!==false).sort((a,b)=>Number(a.name==='Apple Cinnamon')-Number(b.name==='Apple Cinnamon'));
  const packs=(Array.isArray(pricing.packages)?pricing.packages:[]).filter(p=>Number.isSafeInteger(Number(p.quantity))&&Number(p.quantity)>0&&Number(p.price)>=0).map(p=>({quantity:Number(p.quantity),price:Number(p.price)})).sort((a,b)=>a.quantity-b.quantity);
  if(!packs.length){$('selection-feedback').textContent='Ordering is temporarily unavailable. Please contact us directly.';return}
  const minimum=Math.max(1,Number(pricing.minimum_per_flavor)||5);
@@ -329,6 +329,17 @@ function managementOrderLink(receipt){
  const encoded=btoa(Array.from(bytes,b=>String.fromCharCode(b)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
  return new URL('/order-management.html',location.origin).href+'#'+encoded;
 }
+function notificationOrderSummary(receipt){
+ const method=receipt.fulfillment.startsWith('Delivery')?'Delivery':'Pickup';
+ const date=new Date(receipt.date+'T12:00:00');
+ const pretty=Number.isNaN(date.getTime())?receipt.date:date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+ const lines=receipt.summary.split('\n');
+ const count=lines[0].match(/\((\d+) cookies\)/)?.[1];
+ const priceStart=lines.findIndex(line=>/^Cookie Subtotal:/i.test(line));
+ const flavors=lines.slice(1,priceStart<0?lines.length:priceStart).filter(Boolean).map(line=>{const m=line.match(/^(.+): (\d+)$/);return m?m[2]+' × '+m[1]:line;});
+ const prices=priceStart<0?[]:lines.slice(priceStart);
+ return [method,'Requested date: '+pretty,'Preferred time: '+(receipt.preferredTime||'Flexible / not specified'),'',(count?count+' Cookies Total':lines[0])+(lines[0].startsWith('Custom quote request')?' (Quote Request)':''),...flavors,'',...prices,'Estimated total: '+receipt.total].join('\n');
+}
 function setupNetlifyForms(){
  // Netlify strips data-netlify from deployed HTML: select by stable form names.
  document.querySelectorAll('form[name="cookie-order"], form[name="event-inquiry"], form[name="general-inquiry"]').forEach(form=>{
@@ -375,11 +386,12 @@ function setupNetlifyForms(){
      // pickup/delivery notes or redundant package/total details already in
      // the full order_summary. Keep 'subject' for the per-order email subject.
      ['package_choice','order_total'].forEach(name=>data.delete(name));
+     data.set('order_summary',notificationOrderSummary(attemptedOrder.receipt));
      for(const [name,value] of [...data.entries()]){
       if(typeof value==='string'&&!value.trim()&&name!=='bot-field')data.delete(name);
      }
      // Submit in preferred email order; Netlify notification rendering is provider-controlled.
-     const preferred=['form-name','bot-field','customer_name','customer_email','customer_phone','requested_pickup_date','fulfillment_details','order_summary','order_notes','request_type','order_reference','fulfillment_method','subject','manage_order'];
+     const preferred=['form-name','bot-field','order_summary','fulfillment_details','customer_name','customer_phone','customer_email','order_notes','order_reference','fulfillment_method','requested_pickup_date','request_type','subject','manage_order'];
      const ordered=new FormData();
      for(const name of preferred){if(data.has(name))ordered.set(name,data.get(name));}
      for(const [name,value] of data.entries()){if(!ordered.has(name))ordered.append(name,value);}
