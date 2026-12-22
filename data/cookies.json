@@ -2,33 +2,33 @@
   {
     "name": "Chocolate Chip",
     "description": "Butter and brown sugar set the stage, letting the chocolate chips star in this classic.",
-    "image": "/assets/uploads/chocolate-chip-main.webp",
+    "image": "/assets/uploads/chocolate-chip-2026.webp",
     "active": true,
-    "order_image": "/assets/uploads/chocolate-chip-main.webp",
+    "order_image": "/assets/uploads/chocolate-chip-2026.webp",
     "photos": []
   },
   {
     "name": "Double Chocolate Fudge",
     "description": "A decadent chocolate cookie packed with chocolate chips. A devilishly rich treat.",
-    "image": "/assets/uploads/double-chocolate-main.webp",
+    "image": "/assets/uploads/double-chocolate-2026.webp",
     "active": true,
-    "order_image": "/assets/uploads/double-chocolate-main.webp",
+    "order_image": "/assets/uploads/double-chocolate-2026.webp",
     "photos": []
   },
   {
     "name": "Cookies & Cream",
     "description": "Our heavy hitter. This cookie is jam packed with white chocolate chips and chocolate sandwich cookie pieces. This bad boy is dense and delicious.",
-    "image": "/assets/uploads/cookies-and-cream.webp",
+    "image": "/assets/uploads/cookies-cream-2026.jpg",
     "active": true,
-    "order_image": "/assets/uploads/cookies-and-cream.webp",
+    "order_image": "/assets/uploads/cookies-cream-2026.jpg",
     "photos": []
   },
   {
     "name": "Snickerdoodle",
     "description": "The cookie version of a cozy sweater. This tender cookie is rolled in cinnamon sugar for extra pizzazz.",
-    "image": "/assets/uploads/snickerdoodle-main.webp",
+    "image": "/assets/uploads/snickerdoodle-2026.webp",
     "active": true,
-    "order_image": "/assets/uploads/snickerdoodle-main.webp",
+    "order_image": "/assets/uploads/snickerdoodle-2026.webp",
     "photos": []
   },
   {
@@ -42,17 +42,17 @@
   {
     "name": "Pumpkin Chocolate Chip",
     "description": "There’s nothing “basic” about this pumpkin cookie. Warmly spiced and pillowy with a generous helping of chocolate chips.",
-    "image": "/assets/uploads/pumpkin-chocolate-chip.webp",
+    "image": "/assets/uploads/pumpkin-chocolate-chip-2026.jpg",
     "active": true,
-    "order_image": "/assets/uploads/pumpkin-chocolate-chip.webp",
+    "order_image": "/assets/uploads/pumpkin-chocolate-chip-2026.jpg",
     "photos": []
   },
   {
     "name": "Peanut Butter",
     "description": "A soft-centered peanut butter cookie, rolled in sugar. Rich, nutty, and unapologetically peanut buttery.",
-    "image": "/assets/uploads/peanut-butter-main.webp",
+    "image": "/assets/uploads/peanut-butter-2026.webp",
     "active": true,
-    "order_image": "/assets/uploads/peanut-butter-main.webp",
+    "order_image": "/assets/uploads/peanut-butter-2026.webp",
     "photos": []
   }
 ]

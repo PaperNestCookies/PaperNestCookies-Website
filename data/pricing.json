@@ -13,6 +13,11 @@
     {
       "quantity": 20,
       "price": 70
+    },
+    {
+      "quantity": 40,
+      "price": 136
     }
-  ]
+  ],
+  "large_order_threshold": 50
 }

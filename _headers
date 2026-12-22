@@ -1,4 +1,4 @@
-# V7.2.2 production browser protections
+# V7.3 production browser protections
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN

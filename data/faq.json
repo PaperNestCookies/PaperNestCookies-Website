@@ -1,0 +1,83 @@
+[
+  {
+    "category": "About our cookies",
+    "question": "What are cookie cups?",
+    "answer": "Our cookie cups start with homemade cookie dough baked directly in individual, microwave-safe paper cups. At approximately four inches across, they're generously sized, perfect for sharing or enjoying as an indulgent dessert.\n\nUnlike traditional cookies, they stay in the same cup from baking to warming, helping retain their moisture and soft texture. That's why our cookies warm up so beautifully.\n\nThere's something special about a warm cookie, and we've made it easy to enjoy that experience whenever you like, straight from the cup."
+  },
+  {
+    "category": "About our cookies",
+    "question": "Are your cookies individually packaged?",
+    "answer": "Yes! Every cookie is individually packaged, making them easy to share, give as gifts, or enjoy later."
+  },
+  {
+    "category": "About our cookies",
+    "question": "How do I warm my cookies?",
+    "answer": "Remove the outer packaging and microwave your cookie in its paper cup for 10 seconds, then in 5-second increments until it reaches your desired temperature."
+  },
+  {
+    "category": "Ordering and delivery",
+    "question": "Can I choose different cookie flavors?",
+    "answer": "Absolutely! We offer mix-and-match options depending on the size of your order. Because we bake our cookies fresh to order, we require a minimum of five cookies per flavor."
+  },
+  {
+    "category": "Ordering and delivery",
+    "question": "Where are you located?",
+    "answer": "Paper Nest Cookies is a small, locally owned, home-based bakery in Eugene, Oregon."
+  },
+  {
+    "category": "Ordering and delivery",
+    "question": "Where do you deliver?",
+    "answer": "We offer local cookie delivery throughout Eugene and Springfield, Oregon. Pickup can also be arranged when we confirm your order."
+  },
+  {
+    "category": "Ordering and delivery",
+    "question": "How far in advance should I order?",
+    "answer": "We typically require two days’ advance notice, but we may be able to accommodate shorter-notice orders. Need cookies sooner? Email orders@papernestcookies.com or call or text us at (541) 600-3170 to check availability."
+  },
+  {
+    "category": "Ordering and delivery",
+    "question": "Can I order cookies for my workplace or special event?",
+    "answer": "Of course! Our cookies are great for office gatherings, employee appreciation, gifts, celebrations, and special events. We also offer larger orders and special business pricing for qualifying orders."
+  },
+  {
+    "category": "Ordering and delivery",
+    "question": "What payment methods do you accept?",
+    "answer": "We accept cash and card payments at delivery or pickup. If you prefer to pay ahead, we can email you a secure payment link through Square."
+  },
+  {
+    "category": "Sending gifts",
+    "question": "Can I send cookies to someone in Eugene if I live out of town?",
+    "answer": "Absolutely! Whether you're across town or across the country, you can order cookies for someone in Eugene or Springfield. We'll work with you to arrange local delivery and secure advance payment."
+  },
+  {
+    "category": "Sending gifts",
+    "question": "How much does a cookie gift cost?",
+    "answer": "Cookie gifts are available at our regular cookie prices, with complimentary gift packaging and a personalized card. Simply select the gift option when placing your order.",
+    "gift_cost": true
+  },
+  {
+    "category": "Sending gifts",
+    "question": "Can I include a personalized gift message?",
+    "answer": "Yes! Simply include your message when placing your gift order, and we'll prepare a personalized card to accompany the cookies."
+  },
+  {
+    "category": "Sending gifts",
+    "question": "How are gift orders packaged?",
+    "answer": "Gift orders include individually packaged cookies, a personalized card, and a decorative touch suited to the occasion. Packaging varies depending on the size of your order."
+  },
+  {
+    "category": "Sending gifts",
+    "question": "Can I arrange a surprise delivery?",
+    "answer": "Yes! Let us know that your order is a surprise, and we'll work with you to coordinate delivery while keeping the gift a surprise whenever possible."
+  },
+  {
+    "category": "Ingredients and allergens",
+    "question": "Are ingredient and allergen information available?",
+    "answer": "Yes. Our cookies are individually labeled with ingredient and allergen information. Please contact us before ordering if you have specific allergy concerns."
+  },
+  {
+    "category": "Ingredients and allergens",
+    "question": "Do you offer gluten-free or vegan cookies?",
+    "answer": "While we don't currently offer gluten-free or vegan options, we hope to expand our selection in the future."
+  }
+]

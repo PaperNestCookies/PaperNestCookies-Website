@@ -1,7 +1,7 @@
 {
   "announcement": "Freshly baked in Eugene, Oregon",
-  "hero_intro": "Baked with care. Generously sized. Ready to warm and enjoy whenever you like.",
-  "cookies_intro": "",
+  "hero_intro": "Baked individually. Premium ingredients. A warm cookie whenever you want.",
+  "cookies_intro": "Our cookie cups are generously sized and baked individually in microwave-safe paper cups. Each cookie is individually packaged, making them easy to share, give as gifts, or save for when you’re ready to enjoy a warm treat.",
   "events_intro": "Look for us at local markets, bazaars, and community gatherings in Eugene and Springfield.",
   "phone_display": "(541) 600-3170",
   "phone_href": "+15416003170",
@@ -16,5 +16,10 @@
   "business_promotion_title": "Special Business Promotion",
   "business_promotion_eligible_message": "Your order qualifies for special business pricing of {rate} per cookie! This is our lowest available price per cookie.",
   "business_promotion_ineligible_message": "Orders of {minimum} or more cookies delivered to a business qualify for special pricing of {rate} per cookie.",
-  "delivery_promotion_message": "Limited-Time Free Delivery!"
+  "delivery_promotion_message": "Limited-Time Free Delivery!",
+  "facebook": "https://www.facebook.com/61597204682704/",
+  "instagram": "https://www.instagram.com/papernestcookies/",
+  "google_review": "https://g.page/r/CWIKujfa7RReECE/review",
+  "gift_fee": 0,
+  "home_support": "Our homemade cookie cups are baked to order in Eugene, Oregon, individually packaged, and available for delivery throughout Eugene and Springfield."
 }

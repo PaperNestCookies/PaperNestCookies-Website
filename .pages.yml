@@ -108,6 +108,9 @@ content:
   - name: increment_per_flavor
     label: Flavor increments
     type: number
+  - name: large_order_threshold
+    label: Large order notice threshold (cookies)
+    type: number
   - name: packages
     label: Cookie packages
     type: object
@@ -185,3 +188,37 @@ content:
   - name: delivery_promotion_message
     label: Delivery promotion message
     type: string
+  - name: home_support
+    label: Homepage supporting text
+    type: text
+  - name: gift_fee
+    label: Gift packaging fee (USD; 0 = complimentary)
+    type: number
+  - name: facebook
+    label: Facebook URL
+    type: string
+  - name: instagram
+    label: Instagram URL
+    type: string
+  - name: google_review
+    label: Google review URL
+    type: string
+- name: faq
+  label: Frequently Asked Questions
+  type: file
+  path: data/faq.json
+  list: true
+  fields:
+  - name: category
+    label: Section
+    type: string
+  - name: question
+    label: Question
+    type: string
+    required: true
+  - name: answer
+    label: Answer
+    type: text
+  - name: gift_cost
+    label: Gift pricing answer (updates when fee changes)
+    type: boolean

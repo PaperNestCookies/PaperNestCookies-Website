@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://papernestcookies.com/</loc></url>
-  <url><loc>https://papernestcookies.com/cookies.html</loc></url>
-  <url><loc>https://papernestcookies.com/order.html</loc></url>
-  <url><loc>https://papernestcookies.com/events.html</loc></url>
-  <url><loc>https://papernestcookies.com/contact.html</loc></url>
+  <url><loc>https://papernestcookies.com/cookies</loc></url>
+  <url><loc>https://papernestcookies.com/order</loc></url>
+  <url><loc>https://papernestcookies.com/gifts</loc></url>
+  <url><loc>https://papernestcookies.com/events</loc></url>
+  <url><loc>https://papernestcookies.com/faq</loc></url>
+  <url><loc>https://papernestcookies.com/contact</loc></url>
 </urlset>

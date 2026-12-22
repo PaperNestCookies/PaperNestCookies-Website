@@ -1,0 +1,8 @@
+.analytics-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.analytics-choice{border:1px solid var(--brown);border-radius:2px;background:transparent;color:var(--brown);padding:8px 13px;min-height:44px;font-size:13px;font-weight:700;cursor:pointer}
+.analytics-choice:hover,.analytics-choice:focus-visible{background:var(--tan)}
+.analytics-policy{max-width:760px}
+.analytics-policy h1,.analytics-policy h2{font-family:var(--heading);font-weight:400;color:var(--brown-dark)}
+.analytics-policy h1{font-size:clamp(32px,5vw,48px)}
+.analytics-policy h2{font-size:25px;margin-top:30px}
+.analytics-policy p{color:var(--ink)}

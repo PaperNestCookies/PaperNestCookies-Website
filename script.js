@@ -1,6 +1,8 @@
 'use strict';
-const fallbackCookies = [{"name":"Chocolate Chip","description":"Butter and brown sugar set the stage, letting the chocolate chips star in this classic.","image":"","active":true},{"name":"Double Chocolate Fudge","description":"A decadent chocolate cookie packed with chocolate chips. A devilishly rich treat.","image":"","active":true},{"name":"Cookies & Cream","description":"Our heavy hitter. This cookie is jam packed with white chocolate chips and chocolate sandwich cookie pieces. This bad boy is dense and delicious.","image":"","active":true},{"name":"Snickerdoodle","description":"The cookie version of a cozy sweater. This tender cookie is rolled in cinnamon sugar for extra pizzazz.","image":"","active":true},{"name":"Apple Cinnamon","description":"A fluffy, cakey cookie sweetened with applesauce and kissed with cinnamon. This cookie is finished with a drizzle of vanilla glaze.","image":"","active":true},{"name":"Pumpkin Chocolate Chip","description":"There’s nothing “basic” about this pumpkin cookie. Warmly spiced and pillowy with a generous helping of chocolate chips.","image":"","active":true},{"name":"Peanut Butter","description":"A soft-centered peanut butter cookie, rolled in sugar. Rich, nutty, and unapologetically peanut buttery.","image":"","active":true}];
-const fallbackPricing = {"minimum_per_flavor":5,"increment_per_flavor":5,"packages":[{"quantity":5,"price":20},{"quantity":10,"price":36},{"quantity":20,"price":70}]};
+// Production release: real order and inquiry submissions enabled; test paths remain inert.
+const TEST_BUILD=false;
+const fallbackCookies = [{"name": "Chocolate Chip", "description": "Butter and brown sugar set the stage, letting the chocolate chips star in this classic.", "image": "/assets/uploads/chocolate-chip-2026.webp", "active": true, "order_image": "/assets/uploads/chocolate-chip-2026.webp", "photos": []}, {"name": "Double Chocolate Fudge", "description": "A decadent chocolate cookie packed with chocolate chips. A devilishly rich treat.", "image": "/assets/uploads/double-chocolate-2026.webp", "active": true, "order_image": "/assets/uploads/double-chocolate-2026.webp", "photos": []}, {"name": "Cookies & Cream", "description": "Our heavy hitter. This cookie is jam packed with white chocolate chips and chocolate sandwich cookie pieces. This bad boy is dense and delicious.", "image": "/assets/uploads/cookies-cream-2026.jpg", "active": true, "order_image": "/assets/uploads/cookies-cream-2026.jpg", "photos": []}, {"name": "Snickerdoodle", "description": "The cookie version of a cozy sweater. This tender cookie is rolled in cinnamon sugar for extra pizzazz.", "image": "/assets/uploads/snickerdoodle-2026.webp", "active": true, "order_image": "/assets/uploads/snickerdoodle-2026.webp", "photos": []}, {"name": "Apple Cinnamon", "description": "A fluffy, cakey cookie sweetened with applesauce and kissed with cinnamon. This cookie is finished with a drizzle of vanilla glaze.", "image": "", "active": true, "order_image": "", "photos": []}, {"name": "Pumpkin Chocolate Chip", "description": "There’s nothing “basic” about this pumpkin cookie. Warmly spiced and pillowy with a generous helping of chocolate chips.", "image": "/assets/uploads/pumpkin-chocolate-chip-2026.jpg", "active": true, "order_image": "/assets/uploads/pumpkin-chocolate-chip-2026.jpg", "photos": []}, {"name": "Peanut Butter", "description": "A soft-centered peanut butter cookie, rolled in sugar. Rich, nutty, and unapologetically peanut buttery.", "image": "/assets/uploads/peanut-butter-2026.webp", "active": true, "order_image": "/assets/uploads/peanut-butter-2026.webp", "photos": []}];
+const fallbackPricing = {"minimum_per_flavor":5,"increment_per_flavor":5,"packages":[{"quantity":5,"price":20},{"quantity":10,"price":36},{"quantity":20,"price":70},{"quantity":40,"price":136}],"large_order_threshold":50};
 const $=id=>document.getElementById(id);
 async function getData(path, fallback){try{const response=await fetch(path,{cache:'no-store'});if(!response.ok)throw Error('Unable to fetch content');return await response.json()}catch(e){console.warn('Could not load '+path,e);return fallback}}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
@@ -39,29 +41,64 @@ function renderEvents(events){
   row.append(details);target.append(row);
  });
 }
-function loadSite(site){const set=(id,value)=>{if(value&&$(id))$(id).textContent=value};set('announcement',site.announcement);set('hero-intro',site.hero_intro);set('cookies-intro',site.cookies_intro);set('events-intro',site.events_intro);if(site.hello_email&&$('hello-link')){const a=$('hello-link');a.textContent=site.hello_email;a.href='mailto:'+site.hello_email}if(site.phone_display&&site.phone_href&&$('phone-link')){const a=$('phone-link');a.textContent=site.phone_display;a.href='tel:'+site.phone_href}}
+function loadSite(site){const set=(id,value)=>{if(value&&$(id))$(id).textContent=value};set('announcement',site.announcement);set('hero-intro',site.hero_intro);set('home-support',site.home_support);set('cookies-intro',site.cookies_intro);set('events-intro',site.events_intro);if(site.hello_email&&$('hello-link')){const a=$('hello-link');a.textContent=site.hello_email;a.href='mailto:'+site.hello_email}if(site.phone_display&&site.phone_href&&$('phone-link')){const a=$('phone-link');a.textContent=site.phone_display;a.href='tel:'+site.phone_href}}
+function giftPrice(site){const n=Number(site.gift_fee);return Number.isFinite(n)?Math.round(Math.max(0,n)*100)/100:0;}
+function giftCostText(site){const fee=giftPrice(site);return fee?'Our regular cookie prices apply, plus '+money2(fee)+' for gift packaging and a personalized greeting card.':'Our regular cookie prices apply, with complimentary gift packaging and a personalized greeting card.';}
+function loadGiftContent(site,faqs){
+ document.querySelectorAll('[data-social]').forEach(a=>{const url=site[a.dataset.social];if(typeof url==='string'&&/^https:\/\//.test(url))a.href=url;});
+ document.querySelectorAll('[data-gift-cost]').forEach(e=>e.textContent=e.id==='gift-order-hint'?(giftPrice(site)?'Gift packaging and a personalized card: '+money2(giftPrice(site))+'.':'Complimentary gift packaging and a personalized greeting card are included.'):giftCostText(site));
+ document.querySelectorAll('[data-gift-presentation]').forEach(e=>{if(giftPrice(site))e.textContent=e.textContent.replace('complimentary personalized','personalized');});
+ const list=$('faq-list');if(!list||!Array.isArray(faqs)||!faqs.length)return;
+ const groups=new Map();for(const item of faqs){if(!item.question||!item.answer)continue;const category=item.category||'Frequently asked questions';if(!groups.has(category))groups.set(category,[]);groups.get(category).push(item);}
+ if(!groups.size)return;list.replaceChildren();
+ for(const [category,items] of groups){const section=el('section','faq-group');section.append(el('h2','',category));for(const item of items){const detail=el('details');detail.append(el('summary','',item.question));const answer=el('div');const text=item.gift_cost&&giftPrice(site)?giftCostText(site)+' Simply select the gift option when placing your order.':item.answer;for(const paragraph of text.split(/\n\s*\n/)){const p=el('p','');if(item.question==='How far in advance should I order?'&&paragraph.includes('Email orders@papernestcookies.com or call or text us at (541) 600-3170')){const [before,after]=paragraph.split('Email orders@papernestcookies.com or call or text us at (541) 600-3170');p.append(document.createTextNode(before+'Email '));for(const [label,href,separator] of [['orders@papernestcookies.com','mailto:orders@papernestcookies.com',' or '],['call','tel:+15416003170',' or '],['text','sms:+15416003170',' us at ']]){const a=el('a','',label);a.href=href;p.append(a,document.createTextNode(separator));}p.append(el('span','contact-number','(541) 600-3170'),document.createTextNode(after));}else p.textContent=paragraph;answer.append(p);}detail.append(answer);section.append(detail);}list.append(section);}
+}
 function setupOrder(cookies,pricing,site){
  const form=$('order-form');if(!form)return;
  const available=cookies.filter(c=>c.active!==false).sort((a,b)=>Number(a.name==='Apple Cinnamon')-Number(b.name==='Apple Cinnamon'));
- const packs=(Array.isArray(pricing.packages)?pricing.packages:[]).filter(p=>Number.isSafeInteger(Number(p.quantity))&&Number(p.quantity)>0&&Number(p.price)>=0).map(p=>({quantity:Number(p.quantity),price:Number(p.price)})).sort((a,b)=>a.quantity-b.quantity);
+ const packs=(Array.isArray(pricing.packages)?pricing.packages:[]).filter(p=>Number.isSafeInteger(Number(p.quantity))&&Number(p.quantity)>0&&Number.isFinite(Number(p.price))&&Number(p.price)>=0).map(p=>({quantity:Number(p.quantity),price:Number(p.price)})).sort((a,b)=>a.quantity-b.quantity);
  if(!packs.length){$('selection-feedback').textContent='Ordering is temporarily unavailable. Please contact us directly.';return}
  const minimum=Math.max(1,Number(pricing.minimum_per_flavor)||5);
  const increment=Math.max(1,Number(pricing.increment_per_flavor)||5);
- let selected=packs[0], isQuote=false, quantities={};
+ let selected=packs.find(p=>p.quantity===10)||packs[0], isQuote=false, isOther=false, quantities={};
  const customPanel=$('custom-flavor-panel'),customToggle=$('custom-flavor-enabled'),customFields=$('custom-flavor-fields');
  const customName=$('custom-flavor-name'),customDescription=$('custom-flavor-description'),customQuantity=$('custom-flavor-quantity');
  const hiddenRequestType=form.querySelector('[name="request_type"]');
  const deliveryDetails=$('delivery-details'),deliveryAddress=$('delivery-address'),pickupArea=$('pickup-area-details'),pickupAreaInput=$('preferred-pickup-area');
  const deliveryFee=Math.max(0,Number(site.delivery_fee)||0),freeDelivery=site.free_delivery_promotion===true;
  const destination=$('delivery-destination'),businessName=$('business-name');
+ const giftFields=$('gift-fields'),giftFee=giftPrice(site),billing=$('billing-address');let manualBilling='';
+ const isGift=()=>form.querySelector('[name="gift_order"]:checked')?.value==='Yes';
+ function syncBilling(){
+ const gift=isGift(),business=isBusiness(),needed=gift||business,same=$('billing-same');
+ $('billing-wrap').hidden=!needed;billing.disabled=!needed;billing.required=needed;
+ $('billing-hint').textContent=gift?'Please enter the address of the person paying for this gift, not the recipient’s delivery address.':'Please enter the address of the person or business paying for this order. This is not the delivery address.';
+ $('billing-same-wrap').hidden=!business;if(!business)same.checked=false;
+ const useSame=business&&same.checked;if(useSame&&!billing.readOnly)manualBilling=billing.value;if(!useSame&&billing.readOnly)billing.value=manualBilling;billing.readOnly=useSame;if(useSame)billing.value=deliveryAddress.value;
+ }
+ function syncGift(){const gift=isGift();giftFields.hidden=!gift;giftFields.disabled=!gift;$('personal-fields').hidden=!gift;$('personal-fields').disabled=!gift;$('recipient-name').required=gift;$('gift-order-hint').hidden=!gift;
+ $('your-info-heading').hidden=!gift;$('final-details-heading').hidden=!gift;
+ const fulfill=$('fulfillment-block'),timing=$('timing-info');
+ // Only move nodes when necessary, preserving the actual input values.
+ const target=gift?$('gift-fulfillment-slot'):$('fulfillment-slot');
+ if(fulfill.parentElement!==target)target.append(fulfill);
+ const timingTarget=gift?$('gift-fulfillment-slot'):$('timing-slot');
+ if(timing.parentElement!==timingTarget)timingTarget.append(timing);
+ $('delivery-address-hint').textContent=gift?'Please enter the local address where you would like the gift delivered. Include apartment or unit, in Eugene or Springfield.':'Please provide your complete street address, including apartment or unit, in Eugene or Springfield.';
+ syncBilling();
+ }
+ form.querySelectorAll('[name="gift_order"]').forEach(input=>input.addEventListener('change',()=>{syncGift();validateOrder();}));
+ $('billing-same').addEventListener('change',()=>{syncBilling();validateOrder()});
+ deliveryAddress.addEventListener('input',()=>{syncBilling();validateOrder()});
+ if(new URLSearchParams(location.search).get('gift')==='1'){form.querySelector('[name="gift_order"][value="Yes"]').checked=true;form.querySelector('[name="fulfillment_method"][value^="Delivery"]').checked=true;}
  const promoMin=Number(site.business_promotion_minimum),promoRate=Number(site.business_promotion_unit_price);
  const promoEnabled=site.business_promotion_enabled===true&&Number.isSafeInteger(promoMin)&&promoMin>0&&Number.isFinite(promoRate)&&promoRate>0;
  const promoTitle=String(site.business_promotion_title||'Special Business Promotion').replace(/[\r\n]+/g,' ');
  const isBusiness=()=>isDelivery()&&destination.value==='business';
  function syncDestination(){const b=isBusiness();$('business-name-wrap').hidden=!b;businessName.disabled=!b;businessName.required=b;destination.disabled=!isDelivery();form.elements.namedItem('order_notes').placeholder=b?'Suite, department, reception desk, entrance, or other details (optional)':'Questions or details about your order (optional)';}
- destination.addEventListener('change',()=>{syncDestination();validateOrder()});
+ destination.addEventListener('change',()=>{syncDestination();syncBilling();validateOrder()});
  function isDelivery(){return form.querySelector('[name="fulfillment_method"]:checked').value.startsWith('Delivery')}
- function updateFulfillment(){const delivery=isDelivery();deliveryDetails.hidden=!delivery;pickupArea.hidden=delivery;deliveryAddress.disabled=!delivery;deliveryAddress.required=delivery;pickupAreaInput.disabled=delivery;if(!delivery){deliveryAddress.value='';destination.value='home'}syncDestination();validateOrder()}
+ function updateFulfillment(){const delivery=isDelivery();deliveryDetails.hidden=!delivery;pickupArea.hidden=delivery;deliveryAddress.disabled=!delivery;deliveryAddress.required=delivery;pickupAreaInput.disabled=delivery;if(!delivery){deliveryAddress.value='';destination.value='home'}syncDestination();syncGift();validateOrder()}
  form.querySelectorAll('[name="fulfillment_method"]').forEach(r=>r.addEventListener('change',updateFulfillment));
  $('delivery-offer').hidden=!freeDelivery; $('delivery-offer-title').textContent=site.delivery_promotion_message||'Limited-Time Free Delivery!'; $('delivery-intro-promo').hidden=!freeDelivery;
  const priceCards=$('price-cards');priceCards.replaceChildren();
@@ -72,17 +109,22 @@ function setupOrder(cookies,pricing,site){
   const original=Math.round(baseUnitPrice*p.quantity*100)/100;
   if(original>p.price){const previous=el('s','price-card-original',formatMoney(original));previous.setAttribute('aria-label','Regular price '+formatMoney(original));price.append(previous);}
   price.append(document.createTextNode(formatMoney(p.price)));
-  card.append(el('strong','',String(p.quantity)),el('span','',p.quantity===1?'cookie':'cookies'),price);priceCards.append(card);
+  card.append(el('strong','',String(p.quantity)),el('span','',p.quantity===1?'cookie':'cookies'),price,el('span','price-card-unit',money2(p.price/p.quantity)+' per cookie'));priceCards.append(card);
  });
- const quoteCard=el('div','price-card custom-quote-card');quoteCard.append(el('strong','', String(maxPackage)+'+'),el('span','','cookies'),el('b','quote-label','Request a Quote'));priceCards.append(quoteCard);
+
  const choices=$('package-options');choices.replaceChildren();
- packs.forEach((p,i)=>{const label=el('label','package-option'+(p.quantity===10?' package-great-value':''));const radio=el('input');radio.type='radio';radio.name='package_choice';radio.value=String(p.quantity);radio.checked=i===0;radio.addEventListener('change',()=>{selected=p;isQuote=false;quantities={};renderFlavorSelects();validateOrder()});const radioPrice=el('span','package-option-price');const original=Math.round(baseUnitPrice*p.quantity*100)/100;if(original>p.price)radioPrice.append(el('s','price-card-original',formatMoney(original)));radioPrice.append(document.createTextNode(formatMoney(p.price)));label.append(radio,el('strong','',`${p.quantity} cookies`),radioPrice);if(p.quantity===10)label.append(el('small','great-value-label','Great Value'));choices.append(label)});
- const customLabel=el('label','package-option');const quoteRadio=el('input');quoteRadio.type='radio';quoteRadio.name='package_choice';quoteRadio.value='custom';quoteRadio.addEventListener('change',()=>{isQuote=true;quantities={};renderFlavorSelects();validateOrder()});customLabel.append(quoteRadio,el('strong','',maxPackage+'+ cookies'),el('span','','Request a Quote'));choices.append(customLabel);
+ packs.forEach((p,i)=>{const label=el('label','package-option');const radio=el('input');radio.type='radio';radio.name='package_choice';radio.value=String(p.quantity);radio.checked=p===selected;radio.addEventListener('change',()=>{selected=p;isQuote=false;isOther=false;quantities=Object.fromEntries(Object.entries(quantities).map(([k,v])=>[k,Math.min(100,Math.floor(Number(v)/increment)*increment)]));renderFlavorSelects();validateOrder()});const radioPrice=el('span','package-option-price');const original=Math.round(baseUnitPrice*p.quantity*100)/100;if(original>p.price)radioPrice.append(el('s','price-card-original',formatMoney(original)));radioPrice.append(document.createTextNode(formatMoney(p.price)));label.append(radio,el('strong','',`${p.quantity} cookies`),radioPrice);if(p.quantity===10)label.append(el('small','great-value-label','Great Value'));choices.append(label)});
+ const otherLabel=el('label','package-option other-package'),otherRadio=el('input');otherRadio.type='radio';otherRadio.name='package_choice';otherRadio.value='other';
+ otherRadio.addEventListener('change',()=>{isOther=true;isQuote=false;quantities=Object.fromEntries(Object.entries(quantities).map(([k,v])=>[k,Math.min(100,Math.floor(Number(v)/increment)*increment)]));renderFlavorSelects();validateOrder()});
+ otherLabel.append(otherRadio,el('strong','','Other Quantity'),el('span','','Build your own selection'));choices.append(otherLabel);
+ const quoteLabel=el('label','package-option quote-choice'),quoteRadio=el('input');quoteRadio.type='radio';quoteRadio.name='package_choice';quoteRadio.value='custom';
+ quoteRadio.addEventListener('change',()=>{isQuote=true;isOther=false;quoteQty.value=String(Object.values(quantities).reduce((a,b)=>a+Number(b),0)||'');renderFlavorSelects();validateOrder()});
+ quoteLabel.append(quoteRadio,el('strong','','Custom Order'),el('span','','Request a personalized quote'));choices.append(quoteLabel);
  // Package cards trigger the existing radio-change logic; no pricing code duplicated.
  [...priceCards.children].forEach((card,index)=>{
-  const radio=index<packs.length?choices.querySelector(`input[value="${packs[index].quantity}"]`):quoteRadio;
+  const radio=choices.querySelector(`input[value="${packs[index].quantity}"]`);
   card.setAttribute('role','button');card.setAttribute('tabindex','0');
-  card.setAttribute('aria-label','Choose '+(index<packs.length?packs[index].quantity+' cookies':'more than '+maxPackage+' cookies')+' and jump to package selection');
+  card.setAttribute('aria-label','Choose '+packs[index].quantity+' cookies'+' and jump to package selection');
   const activate=()=>{radio.checked=true;radio.dispatchEvent(new Event('change',{bubbles:true}));
    $('package-selection-heading').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
   };
@@ -91,8 +133,8 @@ function setupOrder(cookies,pricing,site){
  });
  const quoteQtyArea=el('div','quote-quantity-wrap');quoteQtyArea.id='quote-quantity-wrap';quoteQtyArea.hidden=true;
  const quoteQtyLabel=el('label','','Enter a quantity');quoteQtyLabel.htmlFor='quote-total-quantity';
- const quoteQty=el('input');quoteQty.type='number';quoteQty.inputMode='numeric';quoteQty.min=String(maxPackage+1);quoteQty.step='1';quoteQty.placeholder='e.g., 35';quoteQty.id='quote-total-quantity';quoteQty.addEventListener('input',validateOrder);
- quoteQtyLabel.append(quoteQty);const quoteHint=el('p','quote-quantity-hint','Enter a quantity greater than '+maxPackage+'.');quoteHint.id='quote-quantity-hint';quoteQtyArea.append(quoteQtyLabel,quoteHint);choices.insertAdjacentElement('afterend',quoteQtyArea);
+ const quoteQty=el('input');quoteQty.type='number';quoteQty.inputMode='numeric';quoteQty.min='1';quoteQty.step='1';quoteQty.placeholder='e.g., 35';quoteQty.id='quote-total-quantity';quoteQty.addEventListener('input',validateOrder);
+ quoteQtyLabel.append(quoteQty);const quoteHint=el('p','quote-quantity-hint','Enter your requested total quantity. We’ll confirm custom orders personally.');quoteHint.id='quote-quantity-hint';quoteQtyArea.append(quoteQtyLabel,quoteHint);choices.insertAdjacentElement('afterend',quoteQtyArea);
  customToggle.addEventListener('change',()=>{customFields.hidden=!customToggle.checked; if(!customToggle.checked){customName.value='';customDescription.value='';customQuantity.value='';}validateOrder()});
  [customName,customDescription,customQuantity].forEach(input=>input.addEventListener('input',validateOrder));
  function showOrderPhoto(src,name){const dialog=$('order-photo-lightbox');if(!dialog)return;const large=$('order-photo-large');large.src=src;large.alt=name+' cookie';$('order-photo-caption').textContent=name;dialog.showModal?.();}
@@ -103,18 +145,17 @@ function setupOrder(cookies,pricing,site){
   quoteQtyArea.hidden=!isQuote;customPanel.hidden=!isQuote;
   if(!isQuote){customToggle.checked=false;customFields.hidden=true;customName.value='';customDescription.value='';customQuantity.value='';}
   $('flavor-rule').textContent=isQuote?'Choose whole-cookie quantities for each listed flavor. You may also propose a custom flavor below.':'Choose flavors in increments of '+increment+' cookies, with at least '+minimum+' cookies per selected flavor. Your discount depends on the total package size.';
-  const options=[0];for(let q=increment;q<=selected.quantity;q+=increment){if(q>=minimum)options.push(q)}
+  const options=[0];for(let q=increment;q<=(isOther?100:selected.quantity);q+=increment){if(q>=minimum)options.push(q)}
   available.forEach((c,index)=>{
    const row=el('div','flavor-row');const label=el('label','',c.name);const id='flavor-'+index;label.htmlFor=id;
    let control;
    if(isQuote){control=el('input');control.type='number';control.min='0';control.step='1';control.inputMode='numeric';control.placeholder='0';control.value=String(quantities[c.name]||0);control.addEventListener('input',()=>{quantities[c.name]=control.value;validateOrder()})}
-   else{control=el('select');options.forEach(n=>{const option=el('option','',String(n));option.value=String(n);option.selected=(quantities[c.name]||0)===n;control.append(option)});control.addEventListener('change',()=>{quantities[c.name]=Number(control.value);validateOrder()})}
+   else{control=el('select');[...new Set([...options,Number(quantities[c.name]||0)])].sort((a,b)=>a-b).forEach(n=>{const option=el('option','',String(n));option.value=String(n);option.selected=(quantities[c.name]||0)===n;control.append(option)});control.addEventListener('change',()=>{quantities[c.name]=Number(control.value);validateOrder()})}
    control.id=id;control.setAttribute('aria-label',c.name+' quantity');if(c.order_image){const photoButton=el('button','flavor-photo-button');photoButton.type='button';photoButton.setAttribute('aria-label','Enlarge '+c.name+' cookie photo');const thumb=el('img','flavor-thumb');thumb.src=c.order_image;thumb.alt='';thumb.loading='lazy';thumb.onerror=()=>photoButton.remove();photoButton.append(thumb);photoButton.addEventListener('click',()=>showOrderPhoto(c.order_image,c.name));row.append(photoButton);}row.append(label,control);list.append(row);
   });
  }
  function validateOrder(){
-  const target=isQuote?Number(quoteQty.value):selected.quantity;
-  const safeTarget=isQuote&&quoteQty.value.trim()===''?NaN:target;
+  
   const nums=available.map(c=>({name:c.name,raw:quantities[c.name]??0,qty:Number(quantities[c.name]??0)}));
   const allValid=nums.every(x=>Number.isSafeInteger(x.qty)&&x.qty>=0&&x.raw!=='-');
   const count=nums.reduce((s,x)=>s+x.qty,0);
@@ -123,22 +164,32 @@ function setupOrder(cookies,pricing,site){
   const customQty=customSelected?(customRaw===''?NaN:Number(customRaw)):0;
   const validCustom=!customSelected||(Number.isSafeInteger(customQty)&&customQty>0&&customName.value.trim()!==''&&customDescription.value.trim()!=='');
   const total=count+(customSelected&&Number.isFinite(customQty)?customQty:0);
-  const targetValid=isQuote?Number.isSafeInteger(safeTarget)&&safeTarget>maxPackage:true;
-  const standardValid=nums.every(x=>x.qty===0||(x.qty>=minimum&&x.qty%increment===0));
+  const target=isQuote?Number(quoteQty.value):isOther?total:selected.quantity;
+  const safeTarget=isQuote&&quoteQty.value.trim()===''?NaN:target;
+  const combination=isQuote?null:bestPackages(target,packs);
+  const targetValid=isQuote?Number.isSafeInteger(safeTarget)&&safeTarget>0:isOther?target>0&&!!combination:true;
+  const standardValid=nums.every(x=>x.qty===0||(x.qty>=minimum&&x.qty<=100&&x.qty%increment===0));
   const valid=targetValid&&allValid&&validCustom&&total===safeTarget&&(isQuote||standardValid);
-  $('order-summary-label').textContent=total+' of '+(targetValid?String(target):isQuote?'custom':'')+' cookies';
-  const delivery=isDelivery();$('payment-explanation').textContent='No payment is collected when you submit your order request. You can pay by cash or card at the time of '+(delivery?'delivery':'pickup')+'. If you prefer to pay ahead, we can email you a secure payment link through Square.';const business=isBusiness(),qualified=promoEnabled&&business&&targetValid&&target>=promoMin;
-  const price=calculatePricing(target,baseUnitPrice,selected.price,isQuote,qualified,promoRate,delivery,deliveryFee,freeDelivery,promoTitle);
+  $('order-summary-label').textContent=isQuote?(total.toLocaleString('en-US')+(targetValid?' of '+target.toLocaleString('en-US')+' cookies':' cookies selected')):isOther?total+' cookies':total+' of '+String(target)+' cookies';
+  const delivery=isDelivery();$('payment-explanation').textContent=isGift()&&delivery?'No payment is collected when you submit your gift order request. Once your order is confirmed, we’ll email you a secure payment link through Square for advance payment.':'No payment is collected when you submit your order request. You can pay by cash or card at the time of '+(delivery?'delivery':'pickup')+'. If you prefer to pay ahead, we can email you a secure payment link through Square.';const business=isBusiness(),qualified=promoEnabled&&business&&targetValid&&target>=promoMin;
+  const packageList=isOther?combination:[selected];
+  const price=calculatePricing(targetValid?target:0,baseUnitPrice,packageList,isQuote||!targetValid,qualified,promoRate,delivery,deliveryFee,freeDelivery,promoTitle,isGift(),giftFee);
+  const otherPrice=$('other-price');otherPrice.hidden=!isOther||!targetValid;otherPrice.replaceChildren();
+  if(isOther&&targetValid){const original=Math.round(target*baseUnitPrice*100),subtotal=qualified?Math.round(target*promoRate*100):combination.reduce((a,p)=>a+Math.round(p.price*100),0);otherPrice.append(el('span','',target+' cookies — '));if(original>subtotal)otherPrice.append(el('s','',money2(original/100)));otherPrice.append(el('strong','',money2(subtotal/100)));}
+  const threshold=Number(pricing.large_order_threshold)||50;const largeNotice=$('large-order-notice');largeNotice.hidden=!(targetValid&&target>=threshold);largeNotice.textContent='Planning something big? For orders of '+threshold+' cookies or more, we’ll personally coordinate with you to confirm availability, timing, and order details.';
+  largeNotice.dataset.threshold=String(threshold);
+  $('large-order-submit-notice').hidden=largeNotice.hidden;
+  $('large-order-submit-text').textContent='For orders of '+threshold+' cookies or more, we’ll personally confirm availability, timing, and order details before finalizing your order.';
   const promo=$('business-promo');promo.hidden=!(promoEnabled&&business);promo.classList.toggle('promo-qualified',qualified);
   $('business-promo-title').textContent=promoTitle;
   const message=qualified?(site.business_promotion_eligible_message||'Your order qualifies for special business pricing of {rate} per cookie! This is our lowest available price per cookie.'):(site.business_promotion_ineligible_message||'Orders of {minimum} or more cookies delivered to a business qualify for special pricing of {rate} per cookie.');
   $('business-promo-message').textContent=String(message).replaceAll('{rate}',money2(promoRate)).replaceAll('{minimum}',String(promoMin));
-  if(qualified&&price.businessDiscount===0&&!isQuote)$('business-promo-message').textContent='Your order already has pricing equal to or better than this promotion.';
-  const upgrade=packs.find(p=>p.quantity>=promoMin),up=$('business-upgrade');up.hidden=!(promoEnabled&&business&&!qualified&&!isQuote&&upgrade&&upgrade.quantity>target);up.textContent=upgrade?'Upgrade to '+upgrade.quantity+' Cookies':'';
-  up.onclick=()=>{if(!upgrade||isQuote)return;selected=upgrade;choices.querySelector(`input[value="${upgrade.quantity}"]`).checked=true;renderFlavorSelects();validateOrder();$('package-selection-heading').scrollIntoView({behavior:'smooth',block:'start'});};
-  $('order-total-label').textContent=price.total===null?'Quote to follow':money2(price.total/100);
+  
+  const upgrade=packs.find(p=>p.quantity>=promoMin),up=$('business-upgrade');up.hidden=!(promoEnabled&&business&&!qualified&&!isQuote&&!isOther&&upgrade&&upgrade.quantity>target);up.textContent=upgrade?'Upgrade to '+upgrade.quantity+' Cookies':'';
+  up.onclick=()=>{if(!upgrade||isQuote)return;const radio=choices.querySelector(`input[value="${upgrade.quantity}"]`);radio.checked=true;radio.dispatchEvent(new Event('change',{bubbles:true}));$('package-selection-heading').scrollIntoView({behavior:'smooth',block:'start'});};
+  $('order-total-label').textContent=isOther&&!targetValid?'Choose quantity':price.total===null?'Quote to follow':money2(price.total/100);
   $('order-total').value=price.total===null?'Quote to be confirmed':money2(price.total/100);
-  $('price-detail').replaceChildren(...price.rows.map(([label,amount,discount])=>{const row=el('div','price-detail-row'+(discount?' price-discount':''));row.append(el('span','',label),el('span','',amount===null?'Quote to be confirmed':(discount?'−':'')+money2(amount/100)));return row;}));
+  $('price-detail').replaceChildren(...price.rows.map(([label,amount,discount,original])=>{const row=el('div','price-detail-row'+(discount?' price-discount':''));const value=el('span');if(original>amount)value.append(el('s','',money2(original/100)));value.append(document.createTextNode(amount===null?'Quote to be confirmed':(discount?'−':'')+money2(amount/100)));row.append(el('span','',label),value);return row;}));
   $('order-savings').hidden=price.total===null||price.savings<=0;$('order-savings').textContent='You’re saving '+money2(price.savings/100)+' on this order!';
   hiddenRequestType.value=isQuote?'Custom quote request':'Standard cookie order';
   const parts=nums.filter(x=>x.qty>0).map(x=>x.name+': '+x.qty);
@@ -147,22 +198,25 @@ function setupOrder(cookies,pricing,site){
   $('order-summary').value=desc;
   $('order-breakdown').textContent=parts.length?parts.join(' · '):'Choose your flavors above.';
   let reason='';
-  if(isQuote&&!targetValid)reason='Please enter a valid total quantity above.';
+  if(isOther&&!targetValid)reason='Choose cookies in increments of '+increment+' to build your order.';
+  else if(isQuote&&!targetValid)reason='Please enter a valid total quantity above.';
   else if(!allValid)reason='Enter whole, nonnegative numbers for each flavor.';
   else if(customSelected&&!validCustom)reason='Complete the custom flavor name, description, and whole-cookie quantity.';
   else if(!isQuote&&!standardValid)reason='Each selected flavor must be a multiple of '+increment+'.';
-  else if(total>target)reason='Please remove '+(total-target)+' cookies.';
+  else if(total>target)reason='Please remove '+(total-target)+' cookies or select a larger package to continue.';
   else if(total<target)reason='Choose '+(target-total)+' more cookies.';
   else if(valid)reason=isQuote?'Your quote request is ready. No price is confirmed yet.':'Your cookie selection is ready.';
   $('selection-feedback').textContent=reason;
   const errors=[];if(!valid)errors.push(reason);
+  if((isGift()||business)&&!billing.value.trim())errors.push('Enter the billing address.');
+  if(isGift()&&!$('recipient-name').value.trim())errors.push('Enter the gift recipient’s name.');
   if(business&&!businessName.value.trim())errors.push('Enter the business name.');
   if(delivery&&!deliveryAddress.value.trim())errors.push('Enter the delivery address.');
   for(const [name,message] of [['customer_name','Enter your name.'],['customer_email','Enter a valid email address.'],['customer_phone','Enter your phone number.']]){const field=form.elements.namedItem(name);if(!field.value.trim()||!field.validity.valid)errors.push(message);}
   if(!requestedDateIsValid())errors.push('Choose a pickup or delivery date at least 2 days from today.');
   $('submit-errors').replaceChildren(...errors.map(message=>el('li','',message)));$('submit-errors').hidden=!errors.length;
   $('order-submit').disabled=errors.length>0||form.dataset.submissionLocked==='true';
-  $('order-submit').textContent=isQuote?'Request a Quote':'Submit Order Request';
+  $('order-submit').textContent=TEST_BUILD?(isQuote?'Preview Test Quote':'Preview Test Order'):(isQuote?'Request a Quote':'Submit Order Request');
   form.setAttribute('action',isQuote?'/thanks.html?type=quote':'/thanks.html?type=order');
   return errors.length===0;
  }
@@ -172,12 +226,42 @@ function setupOrder(cookies,pricing,site){
  });
  setupRequestedDate();form.addEventListener('input',validateOrder);form.addEventListener('change',validateOrder);
  renderFlavorSelects();updateFulfillment();
+ if(TEST_BUILD){
+  const sample=el('button','btn outline','Fill Sample Test Order');sample.type='button';sample.addEventListener('click',()=>{
+   const pack=packs.find(p=>p.quantity===10)||packs[0];const radio=choices.querySelector(`input[value="${pack.quantity}"]`);radio.checked=true;radio.dispatchEvent(new Event('change',{bubbles:true}));
+   quantities={};if(available.length){quantities[available[0].name]=pack.quantity;renderFlavorSelects();}
+   form.querySelector('[name="fulfillment_method"][value^="Delivery"]').checked=true;updateFulfillment();
+   const put=(name,value)=>{form.elements.namedItem(name).value=value;};put('customer_name','Test Purchaser');put('customer_email','test@example.test');put('customer_phone','5415550100');deliveryAddress.value='1830 W Broadway, Eugene OR 97402';$('pickup-date').value=minimumOrderDate();$('pickup-date').dispatchEvent(new Event('change',{bubbles:true}));
+   if(isGift()||isBusiness())billing.value='10 Example Lane, Seattle WA 98101';
+   if(isGift()){$('recipient-name').value='Test Recipient';$('recipient-phone').value='5415550101';$('gift-occasion').value='Birthday';$('gift-message').value='Happy birthday!';$('gift-surprise').checked=true;}
+   validateOrder();
+  });form.prepend(sample);
+ }
 }
 function money2(n){return '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
-function calculatePricing(q,base,pack,quote,eligible,rate,delivery,fee,free,title){
- const cents=n=>Math.round(n*100),known=!quote||eligible,original=known?cents(q*base):null,regular=quote?original:cents(pack),pd=quote?0:Math.max(0,original-regular),bd=eligible?Math.max(0,regular-cents(q*rate)):0,df=delivery?cents(fee):0,dd=free?df:0;
- const rows=[['Cookie Subtotal',known?Math.max(original,regular):null,false]];if(bd)rows.push([title,pd+bd,true]);else if(pd)rows.push([q+'-Cookie Package Discount',pd,true]);if(delivery){rows.push(['Delivery',df,false]);if(dd)rows.push(['Free Delivery Promotion',dd,true]);}
- return {rows,total:known?regular-bd+df-dd:null,savings:pd+bd+dd,businessDiscount:bd};
+// Find the least expensive combination of available packages in integer cents.
+function bestPackages(q,packs){
+ if(!Number.isSafeInteger(q)||q<0||q>10000)return null;
+ const best=Array(q+1).fill(null);best[0]={cost:0,items:[]};
+ for(let n=1;n<=q;n++)for(const p of [...packs].reverse()){
+  if(n<p.quantity||!best[n-p.quantity])continue;
+  const prev=best[n-p.quantity],cost=prev.cost+Math.round(p.price*100),items=[...prev.items,p];
+  if(!best[n]||cost<best[n].cost||(cost===best[n].cost&&items.length<best[n].items.length))best[n]={cost,items};
+ }
+ return best[q]?.items.sort((a,b)=>b.quantity-a.quantity)??null;
+}
+function calculatePricing(q,base,packages,quote,eligible,rate,delivery,fee,free,title,gift=false,giftFee=0){
+ const cents=n=>Math.round(n*100),known=!quote||eligible,original=cents(q*base),rows=[];
+ let regular=0,bd=0;
+ if(eligible){regular=cents(q*rate);bd=original-regular;rows.push(['Cookie Subtotal',original,false],['Business Promotion ('+money2(rate)+' per cookie)',bd,true]);}
+ else if(quote){rows.push(['Cookie Subtotal',null,false]);}
+ else {
+  const groups=new Map();for(const p of packages||[]){const key=p.quantity+'-'+p.price;const g=groups.get(key)||{quantity:p.quantity,price:p.price,count:0};g.count++;groups.set(key,g);}
+  for(const g of groups.values()){const amount=cents(g.price)*g.count;regular+=amount;rows.push([(g.count>1?g.count+' × ':'')+g.quantity+'-Cookie Package',amount,false,cents(g.quantity*base)*g.count]);}
+ }
+ const df=delivery?cents(fee):0,dd=free?df:0;if(delivery){rows.push(['Delivery',df,false]);if(dd)rows.push(['Free Delivery Promotion',dd,true]);}
+ const gf=gift?cents(giftFee):0;if(gift)rows.push(['Gift Packaging & Greeting Card',gf,false]);
+ return {rows,total:known?regular+df-dd+gf:null,savings:known?Math.max(0,original-regular)+dd:0,businessDiscount:bd};
 }
 function formatMoney(n){return '$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:Number(n)%1?2:0,maximumFractionDigits:2})}
 function localISODate(){const now=new Date();const yyyy=now.getFullYear(),mm=String(now.getMonth()+1).padStart(2,'0'),dd=String(now.getDate()).padStart(2,'0');return `${yyyy}-${mm}-${dd}`}
@@ -245,10 +329,11 @@ function orderReceiptFromForm(form){
  const lines=String(values.get('order_summary')||'').split('\n');
  const deliveryText='';
  const readableSummary=lines.filter(line=>!line.startsWith('Estimated total: ')).join('\n');
- return {reference:String(values.get('order_reference')||''),email:String(values.get('customer_email')||''),name:String(values.get('customer_name')||''),phone:String(values.get('customer_phone')||''),summary:readableSummary,total:String($('order-total')?.value||''),deliveryText,fulfillment:String(values.get('fulfillment_method')||''),pickupArea:String($('preferred-pickup-area')?.value||''),deliveryAddress:String($('delivery-address')?.value||''),businessName:!$('business-name').disabled?$('business-name').value.trim():'',date:String(values.get('requested_pickup_date')||''),preferredTime:String($('preferred-time')?.value||'').trim(),orderNotes:String(values.get('order_notes')||'')};
+ return {reference:String(values.get('order_reference')||''),email:String(values.get('customer_email')||''),name:String(values.get('customer_name')||''),phone:String(values.get('customer_phone')||''),summary:readableSummary,total:String($('order-total')?.value||''),deliveryText,fulfillment:String(values.get('fulfillment_method')||''),pickupArea:$('preferred-pickup-area')?.disabled?'':String($('preferred-pickup-area')?.value||''),deliveryAddress:String($('delivery-address')?.value||''),businessName:!$('business-name').disabled?$('business-name').value.trim():'',date:String(values.get('requested_pickup_date')||''),preferredTime:String($('preferred-time')?.value||'').trim(),orderNotes:String(values.get('order_notes')||''),gift:values.get('gift_order')==='Yes',purchaserAddress:String(values.get('billing_address')||''),recipientName:String(values.get('recipient_name')||''),recipientPhone:String(values.get('recipient_phone')||''),giftOccasion:String(values.get('gift_occasion')||''),giftMessage:String(values.get('gift_message')||''),giftSurprise:values.get('gift_surprise')==='Yes',discoverySource:String(values.get('discovery_source')||'')};
 }
+function giftReceiptLines(receipt,includeAddress=false){if(!receipt.gift)return includeAddress&&receipt.purchaserAddress?['Billing address: '+receipt.purchaserAddress]:[];return ['Gift order'+(receipt.giftSurprise?' — SURPRISE — coordinate with purchaser first':''),'Recipient: '+receipt.recipientName,receipt.recipientPhone?'Recipient phone: '+receipt.recipientPhone:'',receipt.giftOccasion?'Occasion: '+receipt.giftOccasion:'',receipt.giftMessage?'Gift message: '+receipt.giftMessage:'',includeAddress&&receipt.purchaserAddress?'Billing address: '+receipt.purchaserAddress:''].filter(Boolean);}
 function makeReceiptText(receipt){
- const details=[receipt.name,receipt.fulfillment,receipt.businessName?'Business name: '+receipt.businessName:'',receipt.deliveryAddress?'Delivery address: '+receipt.deliveryAddress:'',receipt.pickupArea?'Preferred pickup area: '+receipt.pickupArea:'',receipt.date?'Requested date: '+receipt.date:'',receipt.preferredTime?'Preferred time: '+receipt.preferredTime:''].filter(Boolean).join('\n');
+ const details=[receipt.name,receipt.fulfillment,...giftReceiptLines(receipt,true),receipt.businessName?'Business name: '+receipt.businessName:'',receipt.deliveryAddress?'Delivery address: '+receipt.deliveryAddress:'',receipt.pickupArea?'Preferred pickup area: '+receipt.pickupArea:'',receipt.date?'Requested date: '+receipt.date:'',receipt.preferredTime?'Preferred time: '+receipt.preferredTime:''].filter(Boolean).join('\n');
  return 'Paper Nest Cookies — '+receipt.reference+'\n'+receipt.summary+'\n'+(receipt.deliveryText?receipt.deliveryText+'\n':'')+'Estimated total: '+receipt.total+'\n'+details+'\nOrder not yet confirmed; no payment collected.';
 }
 function renderVerifiedReceipt(receipt){
@@ -267,7 +352,7 @@ function renderVerifiedReceipt(receipt){
   else amount.textContent=receipt.deliveryText.replace('Delivery: ','');
   delivery.append(amount);
  }
- $('verified-order-details').textContent=[receipt.name,receipt.fulfillment,receipt.businessName?'Business name: '+receipt.businessName:'',receipt.deliveryAddress?'Delivery address: '+receipt.deliveryAddress:'',receipt.pickupArea?'Preferred pickup area: '+receipt.pickupArea:'',receipt.date?'Requested date: '+receipt.date:'',receipt.preferredTime?'Preferred time: '+receipt.preferredTime:''].filter(Boolean).join('\n');
+ $('verified-order-details').textContent=[receipt.name,receipt.fulfillment,...giftReceiptLines(receipt,true),receipt.businessName?'Business name: '+receipt.businessName:'',receipt.deliveryAddress?'Delivery address: '+receipt.deliveryAddress:'',receipt.pickupArea?'Preferred pickup area: '+receipt.pickupArea:'',receipt.date?'Requested date: '+receipt.date:'',receipt.preferredTime?'Preferred time: '+receipt.preferredTime:''].filter(Boolean).join('\n');
  const copyText=makeReceiptText(receipt);
  const copy=(value,btn)=>navigator.clipboard?.writeText(value).then(()=>{btn.textContent='Copied!'}).catch(()=>{btn.textContent='Please copy manually'});
  
@@ -304,6 +389,8 @@ function updateEmailOrderBackup(form){
   'Requested Date: '+String(fd.get('requested_pickup_date')||''),
   'Preferred Time: '+(($('preferred-time')?.value||'').trim()||'Flexible / not specified'),
   'Fulfillment: '+String(fd.get('fulfillment_method')||''),
+  ...giftReceiptLines(orderReceiptFromForm(form),true),
+  fd.get('discovery_source')?'How they heard about us: '+fd.get('discovery_source'):'',
   details.split('\n').filter(line=>!line.startsWith('Preferred time: ')).join('\n'),
   '', 'Order Summary:',spacedPricing(String(fd.get('order_summary')||'')), '',
   'Order Notes: '+String(fd.get('order_notes')||''),
@@ -311,40 +398,62 @@ function updateEmailOrderBackup(form){
  ];
  const link=$('email-order-backup');if(link)link.href='mailto:orders@papernestcookies.com?subject='+encodeURIComponent('Paper Nest Cookies — Order Request')+'&body='+encodeURIComponent(lines.join('\n'));
 }
-function spacedPricing(summary){return summary.replace(/\n(?=Cookie Subtotal:)/,'\n\n');}
+function spacedPricing(summary){return summary.replace(/\n(?=Cookie Subtotal:|(?:\d+ × )?\d+-Cookie Package:)/,'\n\n');}
 let orderContactSite={};
 function incomingOrderSubject(receipt){
  const clean=value=>String(value||'').replace(/[\r\n\t]+/g,' ').replace(/\s+/g,' ').trim();
  const summary=String(receipt.summary||'');
  const count=summary.match(/\((\d+) cookies\)/)?.[1];
- const type=summary.startsWith('Custom quote request')?'Quote Request':'New Order';
- const method=String(receipt.fulfillment||'').startsWith('Delivery')?'Delivery':'Pickup';
- return [type,clean(receipt.name),count?count+' Cookies':'Cookie quantity pending',method,clean(receipt.reference)].join(' — ');
+ const threshold=Number($('large-order-notice')?.dataset.threshold)||50;const type=(Number(count)>=threshold?'Large Order — ':'')+(summary.startsWith('Custom quote request')?'Quote Request':'New Order');
+ const method=String(receipt.fulfillment||'').startsWith('Delivery')?(receipt.businessName&&!receipt.gift?'Business Delivery':'Delivery'):'Pickup';
+ return [type,clean(receipt.name),count?count+' Cookies':'Cookie quantity pending',method+(receipt.gift?' Gift':''),receipt.giftSurprise?'SURPRISE':'',clean(receipt.reference)].filter(Boolean).join(' — ');
 }
 function managementOrderLink(receipt){
  // Compact URL-safe fragment; not encryption. No customer data is sent to the page server.
- const {reference,email,name,phone,summary,total,fulfillment,pickupArea,deliveryAddress,businessName,date,preferredTime,orderNotes}=receipt;
- const payload={v:1,receipt:{reference,email,name,phone,summary,total,fulfillment,pickupArea,deliveryAddress,businessName,date,preferredTime,orderNotes},phone:orderContactSite.phone_display||''};
+ const {reference,email,name,phone,summary,total,fulfillment,pickupArea,deliveryAddress,businessName,date,preferredTime,orderNotes,gift,recipientName,recipientPhone,giftOccasion,giftMessage,giftSurprise}=receipt;
+ const payload={v:1,receipt:{reference,email,name,phone,summary,total,fulfillment,pickupArea,deliveryAddress,businessName,date,preferredTime,orderNotes,gift,recipientName,recipientPhone,giftOccasion,giftMessage,giftSurprise},phone:orderContactSite.phone_display||''};
  const bytes=new TextEncoder().encode(JSON.stringify(payload));
  const encoded=btoa(Array.from(bytes,b=>String.fromCharCode(b)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
  return new URL('/order-management.html',location.origin).href+'#'+encoded;
 }
-function notificationOrderSummary(receipt){
- const method=receipt.fulfillment.startsWith('Delivery')?'Delivery':'Pickup';
+function notificationOrderSections(receipt){
+ const delivery=receipt.fulfillment.startsWith('Delivery'),method=delivery?'Delivery':'Pickup';
  const date=new Date(receipt.date+'T12:00:00');
- const pretty=Number.isNaN(date.getTime())?receipt.date:date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
- const lines=receipt.summary.split('\n');
- const count=lines[0].match(/\((\d+) cookies\)/)?.[1];
- const priceStart=lines.findIndex(line=>/^Cookie Subtotal:/i.test(line));
+ const pretty=Number.isNaN(date.getTime())?receipt.date:date.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+ const lines=receipt.summary.split('\n'),count=lines[0].match(/\((\d+) cookies\)/)?.[1];
+ const priceStart=lines.findIndex(line=>/^(Cookie Subtotal:|(?:\d+ × )?\d+-Cookie Package:)/i.test(line));
  const flavors=lines.slice(1,priceStart<0?lines.length:priceStart).filter(Boolean).map(line=>{const m=line.match(/^(.+): (\d+)$/);return m?m[2]+' × '+m[1]:line;});
- const prices=priceStart<0?[]:lines.slice(priceStart);
- return [method,'Requested date: '+pretty,'Preferred time: '+(receipt.preferredTime||'Flexible / not specified'),'',(count?count+' Cookies Total':lines[0])+(lines[0].startsWith('Custom quote request')?' (Quote Request)':''),...flavors,'',...prices,'Estimated total: '+receipt.total].join('\n');
+ const prices=priceStart<0?[]:lines.slice(priceStart).filter(x=>!x.startsWith('Total savings:'));
+ const threshold=Number($('large-order-notice')?.dataset.threshold)||50;
+ const heading=receipt.gift?method+' — Gift Order':delivery&&receipt.businessName?'Business Delivery':delivery?'Local Delivery':'Local Pickup';
+ const warnings=[...(receipt.giftSurprise?['SURPRISE GIFT — Coordinate with purchaser first']:[]),...(Number(count)>=threshold?['LARGE ORDER — Review availability and timing']:[])];
+ const sections=[{heading,lines:[...warnings,'Requested Date: '+pretty,'Preferred Time: '+(receipt.preferredTime||'Flexible / not specified')]},
+ {heading:count?count+' Cookies Total'+(lines[0].startsWith('Custom quote request')?' (Quote Request)':''):lines[0],lines:flavors},
+ {heading:'Order Pricing',lines:[...prices,'Estimated Total: '+receipt.total]},
+ {heading:'Purchaser Information',lines:['Purchaser: '+receipt.name,'Purchaser Phone: '+displayPhone(receipt.phone),'Purchaser Email: '+receipt.email,...(receipt.purchaserAddress?['Billing Address: '+receipt.purchaserAddress]:[])]},
+ {heading:method+' Information',lines:delivery?[...(receipt.gift?['Recipient: '+receipt.recipientName,'Recipient Phone: '+(displayPhone(receipt.recipientPhone)||'Not provided')]:[]),...(receipt.businessName?['Business Name: '+receipt.businessName]:[]),'Delivery Address: '+receipt.deliveryAddress,'Delivery Instructions: '+(receipt.orderNotes||'None')]: [...(receipt.gift?['Recipient: '+receipt.recipientName,'Recipient Phone: '+(displayPhone(receipt.recipientPhone)||'Not provided')]:[]),'Preferred Pickup Area: '+(receipt.pickupArea||'Not specified'),'Pickup Instructions: '+(receipt.orderNotes||'None')]}];
+ if(receipt.gift)sections.push({heading:'Gift Details',lines:['Occasion: '+(receipt.giftOccasion||'Not specified'),'Gift Message: '+(receipt.giftMessage||'Not provided')]});
+ sections.push({heading:'Additional Details',lines:[...(receipt.discoverySource?['How did you hear about us? '+receipt.discoverySource]:[]),'Order #: '+receipt.reference]});
+ return sections;
+}
+function displayPhone(phone){const value=String(phone||'').trim(),digits=value.replace(/\D/g,'');const local=digits.length===11&&digits.startsWith('1')?digits.slice(1):digits;return local.length===10?'('+local.slice(0,3)+') '+local.slice(3,6)+'-'+local.slice(6):value;}
+function notificationOrderSummary(receipt){return notificationOrderSections(receipt).map(section=>[section.heading,...section.lines].join('\n')).join('\n\n');}
+function renderNotificationPreview(receipt){
+ const preview=el('section','test-preview');preview.append(el('h3','','Sample Incoming Order Notification'),el('p','form-hint','Preview of the order details submitted to Netlify. Gmail and Netlify may display their own spacing and additional form fields.'));
+ preview.append(el('span','notification-subject-label','Subject'),el('strong','notification-subject',incomingOrderSubject(receipt)));
+ for(const {heading,lines} of notificationOrderSections(receipt)){
+  const block=el('section','notification-section');block.append(el('h4','',heading));
+  for(const line of lines){const row=el('p',line.startsWith('SURPRISE GIFT')||line.startsWith('LARGE ORDER')?'notification-warning':line.startsWith('Estimated Total:')?'notification-total':'',line);block.append(row);}
+  preview.append(block);
+ }
+ return preview;
 }
 function setupNetlifyForms(){
  // Netlify strips data-netlify from deployed HTML: select by stable form names.
  document.querySelectorAll('form[name="cookie-order"], form[name="event-inquiry"], form[name="general-inquiry"]').forEach(form=>{
   const button=form.querySelector('button[type="submit"]'),feedback=form.querySelector('.submission-feedback');
   if(!button||!feedback)return;
+  if(form.id!=='order-form'){button.disabled=false;if(TEST_BUILD)button.textContent='Preview Test Message';}
   let sending=false,attemptedOrder=null;
   const isOrder=form.id==='order-form';
   const problem=$('order-verification-problem');
@@ -375,6 +484,18 @@ function setupNetlifyForms(){
      try{form.elements.namedItem('manage_order').value=managementOrderLink(attemptedOrder.receipt);}catch(e){console.warn('Could not prepare internal order actions');}
     }
    }catch(error){feedback.hidden=false;feedback.className='submission-feedback submission-error';feedback.textContent='Could not prepare a secure order reference. Please call us to order.';return}
+   if(TEST_BUILD){
+    if(!isOrder){feedback.hidden=false;feedback.textContent='TEST ONLY — message validated but not sent.';return;}
+    const receipt=attemptedOrder.receipt;attemptedOrder=null;
+    renderVerifiedReceipt(receipt);
+    const section=$('verified-order-receipt');section.querySelector('h2').textContent='Test Order Preview — Not Sent';
+    const preview=renderNotificationPreview(receipt);
+    const manage=el('a','btn primary','Manage Order (Test)');manage.href=managementOrderLink(receipt);preview.append(manage);const restart=el('a','btn outline','Start Another Test');restart.href='/order';preview.append(restart);section.append(preview);
+    section.querySelector('.receipt-kicker').textContent='Mock order #';
+    const next=section.querySelectorAll('h2');for(const h of next){if(h.textContent==='What Happens Next?'){h.textContent='Test only';let n=h.nextElementSibling;while(n?.tagName==='P'){n.textContent='No order was sent or stored. Do not use real customer information.';n=n.nextElementSibling;}}}
+    section.querySelector('.receipt-adjust-order').hidden=true;
+    return;
+   }
    sending=true;if(isOrder)form.dataset.submissionLocked='true';button.disabled=true;
    const original=button.textContent;button.textContent='Sending…';
    feedback.hidden=false;feedback.className='submission-feedback';feedback.textContent='Sending your request…';
@@ -382,6 +503,7 @@ function setupNetlifyForms(){
    try{
     const data=new FormData(form);data.set('form-name',form.getAttribute('name'));
     if(isOrder){
+     if(data.get('gift_order')!=='Yes')data.delete('gift_order');
      // Netlify's default email lists submitted fields. Avoid sending empty
      // pickup/delivery notes or redundant package/total details already in
      // the full order_summary. Keep 'subject' for the per-order email subject.
@@ -391,7 +513,7 @@ function setupNetlifyForms(){
       if(typeof value==='string'&&!value.trim()&&name!=='bot-field')data.delete(name);
      }
      // Submit in preferred email order; Netlify notification rendering is provider-controlled.
-     const preferred=['form-name','bot-field','order_summary','fulfillment_details','customer_name','customer_phone','customer_email','order_notes','order_reference','fulfillment_method','requested_pickup_date','request_type','subject','manage_order'];
+     const preferred=['form-name','bot-field','order_summary','fulfillment_details','customer_name','customer_phone','customer_email','billing_address','recipient_name','recipient_phone','gift_occasion','gift_message','gift_surprise','gift_order','discovery_source','order_notes','order_reference','fulfillment_method','requested_pickup_date','request_type','subject','manage_order'];
      const ordered=new FormData();
      for(const name of preferred){if(data.has(name))ordered.set(name,data.get(name));}
      for(const [name,value] of data.entries()){if(!ordered.has(name))ordered.append(name,value);}
@@ -441,5 +563,5 @@ function setupGallery(gallery){
 }
 
 
-async function start(){setupNavigation();if($('year'))$('year').textContent=new Date().getFullYear();const [site,cookies,events,pricing,gallery]=await Promise.all([getData('/data/site.json',{}),getData('/data/cookies.json',fallbackCookies),getData('/data/events.json',[]),getData('/data/pricing.json',fallbackPricing),getData('/data/gallery.json',[])]);orderContactSite=site;loadSite(site);renderCookies(cookies);renderEvents(events);setupGallery(gallery);setupOrder(cookies,pricing,site);setupNetlifyForms()}
+async function start(){setupNavigation();if($('year'))$('year').textContent=new Date().getFullYear();const [site,cookies,events,pricing,gallery,faqs]=await Promise.all([getData('/data/site.json',{}),getData('/data/cookies.json',fallbackCookies),getData('/data/events.json',[]),getData('/data/pricing.json',fallbackPricing),getData('/data/gallery.json',[]),getData('/data/faq.json',[])]);orderContactSite=site;loadSite(site);loadGiftContent(site,faqs);renderCookies(cookies);renderEvents(events);setupGallery(gallery);setupOrder(cookies,pricing,site);setupNetlifyForms()}
 start();
